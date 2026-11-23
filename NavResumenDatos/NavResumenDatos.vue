@@ -13,9 +13,16 @@
         class="resumen-dato-item"
         :class="{
           'resumen-dato-item-clickable': item.clickeable,
-          'resumen-dato-item-activo': item.activo
+          'resumen-dato-item-activo': item.activo,
+          'resumen-dato-item-con-ayuda': Boolean(item.descripcion)
         }"
         @click="seleccionarItem(item)"
+        @mouseenter="ayudaHover = item.id"
+        @mouseleave="ayudaHover = null"
+        :role="item.clickeable ? 'button' : undefined"
+        :tabindex="item.clickeable ? 0 : undefined"
+        @keydown.enter.self="seleccionarItem(item)"
+        @keydown.space.self.prevent="seleccionarItem(item)"
       >
         <div class="resumen-dato-icon" :class="getIconClass(item)">
           <DynamicSvgLoader
@@ -28,19 +35,22 @@
           <p class="resumen-dato-label">{{ item.titulo }}</p>
           <p class="resumen-dato-value">{{ item.valor }}</p>
         </div>
+        <ResumenDatoAyuda v-if="item.descripcion" :titulo="item.titulo" :descripcion="item.descripcion" :hover="ayudaHover === item.id" />
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { computed, defineComponent } from 'vue';
+import { computed, defineComponent, ref } from 'vue';
 import DynamicSvgLoader from '@/components/LoaderSVG/LoaderSVG.vue';
+import ResumenDatoAyuda from './ResumenDatoAyuda.vue';
 
 export default defineComponent({
   name: 'NavResumenDatos',
   components: {
-    DynamicSvgLoader
+    DynamicSvgLoader,
+    ResumenDatoAyuda
   },
   props: {
     /**
@@ -53,6 +63,7 @@ export default defineComponent({
      *   activo?: Boolean,
      *   clickeable?: Boolean,
      *   variante?: String
+     *   descripcion?: String // ayuda en hover, teclado o boton de informacion
      * }
      *
      * Compatibilidad actual:
@@ -74,6 +85,7 @@ export default defineComponent({
   },
   emits: ['item-click', 'filtro-seleccionado'],
   setup(props, { emit, slots }) {
+    const ayudaHover = ref(null);
     const normalizarIcono = (icono) => {
       const iconoNormalizado = String(icono ?? '').trim();
 
@@ -96,7 +108,8 @@ export default defineComponent({
           icono: normalizarIcono(item.icono),
           activo: typeof item.activo === 'boolean' ? item.activo : props.activeItemId === fallbackId,
           clickeable: item.clickeable !== false,
-          variante: item.variante ?? ''
+          variante: item.variante ?? '',
+          descripcion: item.descripcion ?? ''
         };
       })
     );
@@ -126,6 +139,7 @@ export default defineComponent({
 
     return {
       hasActions,
+      ayudaHover,
       normalizedItems,
       seleccionarItem,
       getIconClass
@@ -247,6 +261,10 @@ export default defineComponent({
 
 .resumen-dato-content {
   min-width: 0;
+}
+
+.resumen-dato-item-con-ayuda .resumen-dato-content {
+  flex: 1;
 }
 
 .resumen-dato-value {
