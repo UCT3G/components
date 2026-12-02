@@ -43,8 +43,9 @@
                 placeholder="..."
               />
               <input
-                v-if="['date', 'date_mayor_igual_que', 'date_menor_que'].includes(columna.type)"
+                v-if="['date', 'date_mayor_igual_que', 'date_menor_igual_que', 'date_menor_que'].includes(columna.type)"
                 @change="actualizarValor($event, index)"
+                :value="columna.valor || ''"
                 type="date"
                 class="form-control"
                 placeholder="..."

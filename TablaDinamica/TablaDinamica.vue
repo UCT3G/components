@@ -404,11 +404,7 @@ export default defineComponent({
       () => json.value.columnas.map((columna) => columna.valor),
       (nuevosValores, viejosValores) => {
         // FunciÃ³n para verificar si todos los valores son nulos, vacÃ­os o espacios en blanco
-        const todosSonNulosOVacios = (valores) =>
-          valores.every((valor) => valor === null || valor === '' || valor.trim?.() === '');
-
-        // Si ambos conjuntos (nuevos y viejos valores) son nulos/vacÃ­os, no ejecuta filtrar()
-        if (todosSonNulosOVacios(nuevosValores) && todosSonNulosOVacios(viejosValores)) {
+        if (nuevosValores.every((valor, index) => valor === viejosValores[index])) {
           return; // No hacer nada
         }
 
