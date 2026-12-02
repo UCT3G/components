@@ -9,8 +9,7 @@
       >
     </div>
 
-    <div class="TablaDinamica_iconEditor_container" v-if="perfilUsuario == 1 || perfilUsuario == 20">
-      <DynamicSvgLoader
+    <DynamicSvgLoader
         class="TablaDinamica_iconEditor"
         title="vista edicion"
         @click="turnOnEditable"
@@ -18,7 +17,6 @@
         width_icon="20px"
         :icon_active="true"
       ></DynamicSvgLoader>
-    </div>
 
     <div v-if="BtnImprimir" class="TablaDinamica_printControls" :class="{ 'flex-shrink-0': fullHeight }">
       <BotonIconoPrimary iconName="BUSQUEDA MF.svg" width_icon="25px" @clickPrimary="Imprimir">
@@ -594,22 +592,20 @@ export default defineComponent({
   --border-radius-small: 12px;
   --border-radius-large: 16px;
 }
+
 .TablaDinamica {
   position: relative;
 }
 
 .TablaDinamica .TablaDinamicabtn-filtrar {
   display: none;
+  
 }
-
-.TablaDinamica_iconEditor_container {
+.TablaDinamica_iconEditor {
   position: absolute;
   right: 13px;
   top: 40px;
-  z-index: 40;
-}
-
-.TablaDinamica_iconEditor {
+  z-index: 10;
   cursor: pointer;
   fill: var(--acceso0);
   background-color: var(--blueBerryPastel);
@@ -625,18 +621,750 @@ export default defineComponent({
   border-radius: 50%;
 }
 
+.TablaDinamica table {
+  border-collapse: collapse;
+  border-spacing: 0; /* Esto es equivalente a cellspacing="0" en HTML */
+  border-radius: var(--border-radius-large);
+  box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.10), 0px 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+
+.TablaDinamica table thead {
+  overflow: hidden;
+  position: relative;
+  z-index: 0; /* Base z-index para asegurar contexto */
+}
+
+.TablaDinamica table thead tr th {
+  position: relative;
+  z-index: 3;
+  background-color: unset;
+  color: var(--txt-table-title);
+  font-family: "MonserratBoldItalic";
+  padding: 0;
+  border-bottom: none !important;
+}
+.TablaDinamica table thead tr th:first-child {
+  border-radius: var(--border-radius-small) 0px 0px 0px;
+}
+.TablaDinamica table thead tr th:last-child {
+  border-radius: 0px var(--border-radius-large) 0px 0px;
+}
+.TablaDinamica .TablaDinamica_nombreCampo {
+  z-index: 3;
+  position: relative;
+  min-height: 28px;
+  margin: 5px 12.5px;
+  text-align: center;
+  font-size: 13.5px;
+  margin-top: 8px;
+  height: 30px;
+  overflow-y: hidden;
+  padding: 5px 0px;
+}
+.TablaDinamica table thead tr::after {
+  content: "";
+  width: 100%;
+  height: 31px;
+  font-size: 12px;
+  position: absolute;
+  border-radius: var(--border-radius-large) var(--border-radius-large) 0px 0px;
+  left: 0;
+  top: 0;
+  background: linear-gradient(
+    90deg,
+    var(--purple-sb) 0%,
+    var(--bluelight-sb) 100%
+  );
+  color: var(--babyBlue);
+  z-index: 2;
+}
+
+.TablaDinamica .TablaDinamica_contenedorFiltro {
+  position: relative;
+  background-color: unset;
+  z-index: 3;
+  min-height:45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.TablaDinamica .TablaDinamica_contenedorFiltro .TablaDinamica_orderable div,
+.TablaDinamica .TablaDinamica_contenedorFiltro .TablaDinamica_iconfiltro div {
+  background-color: var(--input);
+  z-index: 3;
+  width: 24px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 32px;
+  margin-left: 15px;
+  border-radius: 10px 0px 0px 10px;
+}
+.TablaDinamica .TablaDinamica_contenedorFiltro .TablaDinamica_orderable svg,
+.TablaDinamica .TablaDinamica_contenedorFiltro .TablaDinamica_iconfiltro svg {
+  fill: var(--icon_color_table);
+  width: 12px;
+  font-size: 12px;
+}
+
+.TablaDinamica .TablaDinamica_contenedorFiltro .tablaDinamica-filtro-content {
+  position: relative;
+  z-index: 3;
+  background-color: unset;
+  min-width: 55px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 90%;
+}
+.TablaDinamica
+  .TablaDinamica_contenedorFiltro
+  .tablaDinamica-filtro-content
+  div {
+  width: 100%;
+}
+
+.TablaDinamica
+  .TablaDinamica_contenedorFiltro
+  .tablaDinamica-filtro-content
+  input,
+.TablaDinamica
+  .TablaDinamica_contenedorFiltro
+  .tablaDinamica-filtro-content
+  select {
+  width: 90%;
+  height: 32px;
+  border-radius: 0px 10px 10px 0px !important;
+  padding: 0 10px;
+  margin: 5px 0;
+  font-size: 12px;
+  color: var(--txt-table);
+  border: unset;
+  background-color: var(--input);
+}
+
+.TablaDinamica table thead .TablaDinamica_contenedorFiltro::before {
+  content: "";
+  width: 100%;
+  height: 45px;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  color: var(--babyBlue);
+  z-index: 2;
+  background-color: var(--input-bg);
+  box-shadow: 0px 8px 12px -6px rgba(0,0,0,0.15);
+}
+
+.TablaDinamica .TablaDinamica_orderable {
+  min-height: 24px;
+}
+
+.TablaDinamica table tbody tr td {
+  padding: 0px 16px;
+  padding-top: 2px;
+  border: unset;
+  font-size: 12px;
+  background-color: var(--bg-table);
+  color: var(--txt-table);
+  font-family: "MonserratSemiBold";
+  border-bottom: 1.5px solid var(--blueBerryPastel);
+}
+
+.TablaDinamica table tbody tr td .conBorde {/* Neblina en la parte inferior de la celda */
+    min-height: 35px;
+    max-height: 50px;
+    display: flex;
+    align-items: start;
+    overflow: hidden;
+    position: relative;
+    height: 50px;
+    padding: 10px 0px 0px 0px;   
+    position: relative;
+  } 
+
+  .TablaDinamica table tbody tr td .conBordeCentrado {
+    min-height: 35px;
+    max-height: 50px;
+    display: flex;
+    align-items: center; /* Centrar verticalmente */
+    justify-content: center; /* Centrar horizontalmente */
+    overflow: hidden;
+    position: relative;
+    height: 50px;
+    padding: 10px 0px 0px 0px;   
+    position: relative;
+}
+
+  .TablaDinamica table tbody tr td .conBorde::before {
+    content: "";/* Neblina en la parte inferior de la celda */
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 20px; /* Altura de la neblina */
+    pointer-events: none;
+  }
+
+  .TablaDinamica table tbody tr td .conBorde.controles{
+    /* Sobrescribe los estilos o deja vacío para que no se apliquen */
+    all: unset; /* Esto desactiva cualquier estilo que se haya aplicado */
+  }
+
+  .TablaDinamica table tbody tr:hover td {
+    background: var(--bg-table-hover);
+    
+  }
+.TablaDinamica table tbody tr .td-titulo {
+  display: none;
+}
+.TablaDinamica table tbody tr td:last-child {
+  border-right: unset;
+}
+.TablaDinamica table tbody tr:last-child td {
+  border-bottom: unset;
+}
+.TablaDinamica table tbody :last-child td:first-child {
+  border-radius: 0px 0px 0px var(--border-radius-small);
+}
+.TablaDinamica table tbody :last-child td:last-child {
+  border-radius: 0px 0px var(--border-radius-small) 0px;
+}
+
+
+.TablaDinamica .TablaDinamicaFooter_pagination nav .pagination {
+  background: linear-gradient(
+    90deg,
+    var(--purple-sb-70) 0%,
+    var(--bluelight-sb-70) 100%
+  );
+  width: fit-content;
+  border-radius: 10px;
+  background: var(--bluelight-sb-70);
+}
+
+.TablaDinamica .TablaDinamicaFooter_pagination nav .pagination .active a {
+  color: var(--purple-sb);
+  border: unset;
+  /*border-radius: 10px;
+  background-image: linear-gradient(
+    90deg,
+    var(--purple-sb-70) 0%,
+    var(--bluelight-sb-70) 100%
+  );*/
+}
+
+.TablaDinamica .TablaDinamicaFooter_pagination nav .pagination li a {
+  background-color: var(--bg-table);
+  color: var(--footer-table-txt);
+  font-family: "MonserratSemiBold";
+  font-size: 14px;
+  border: var(--footer-table-bg);
+  transition: all .2s ease;
+}
+
+.TablaDinamica .TablaDinamicaFooter_pagination nav .pagination li a:hover {
+  transform: translateY(-1px);
+  opacity: .9;
+}
+
+/*estilos de a¿la tabla que aplican de 768px hacia abajo */
+@media (max-width: 576px) {
+  .TablaDinamica table tbody tr td .conBorde::before 
+  .TablaDinamica.break-sm .TablaDinamicabtn-filtrar {
+    display: inline-block;
+  }
+  .TablaDinamica.break-sm table {
+    display: block;
+    position: relative;
+  }
+  .TablaDinamica.break-sm table thead {
+    background-color: var(--blueBerry);
+    border-radius: var(--border-radius-large) var(--border-radius-large) 0px 0px;
+    position: relative;
+    width: 100%;
+    display: block;
+    max-height: 0px;
+    transition: max-height 0.5s ease;
+  }
+
+  .TablaDinamica.break-sm table .showHead {
+    max-height: 2000px; /* ajustar según sea necesario */
+  }
+  .TablaDinamica.break-sm table thead tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    position: relative;
+  }
+  .TablaDinamica.break-sm table thead tr th {
+    border-radius: unset;
+    background: unset;
+    width: 100% !important;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    border: unset;
+  }
+  .TablaDinamica.break-sm .TablaDinamica_nombreCampo {
+    font-family: "MonserratSemiBold";
+    font-size: 0.8rem;
+  }
+  .TablaDinamica.break-sm table thead .TablaDinamica_contenedorFiltro {
+    width: 60%;
+    display: flex;
+    justify-content: end;
+    padding: 0 15px;
+    background: unset;
+  }
+  
+  .TablaDinamica.break-sm .tablaDinamica-filtro-content select {
+    min-width: 200px;
+  }
+  .TablaDinamica.break-sm .tablaDinamica-filtro-content input {
+    width: 100%;
+  }
+  .TablaDinamica.break-sm .TablaDinamica_iconEditor {
+    background-color: var(--blueBerry);
+    border-radius: 50%;
+    top: 5px;
+    z-index: 10;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px,
+      rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+  }
+  .TablaDinamica.break-sm tbody {
+    display: flex;
+    width: 100%;
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .TablaDinamica.break-sm tbody tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;/**Ancho de la fila */
+    position: relative;
+    margin: 10px;
+    padding: 0px !important;
+    border-radius: 20px;
+    border: unset;
+    box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+  }
+   /**Cancelar Hover en tr */
+  /* .TablaDinamica.break-sm tbody tr:hover {
+    background: unset;
+    background-color: unset;
+  } */
+
+  .TablaDinamica.break-sm tbody tr td {
+    background-color: unset;
+    border-right: unset !important;
+    border-bottom: unset !important;
+    width: calc(100% - 20px);
+    min-height: 30px;
+    font-size: 12px;
+    padding: 10px;
+  }
+  .TablaDinamica.break-sm table tbody tr .td-titulo {
+    display: inline-block;
+    background: var(--blueBerryPastel);
+    width: 30%;/**Ancho de la columna Titulo*/
+    min-width: 100px;
+    text-align: end;
+    padding: 0 10px 0px 5px;
+    margin: 0 5px 0px 0px;
+  }
+  .TablaDinamica.break-sm tbody tr td .conBorde {
+    border-bottom: solid 1px var(--blueBerryPastel);
+  }
+  .TablaDinamica.break-sm tbody tr td:nth-child(1) .td-titulo,
+  .TablaDinamica.break-sm tbody tr td:nth-child(1) .conBorde {
+    background: unset !important;
+    border-bottom: unset;
+    width: auto;
+    font-size: 1rem;
+    color: var(--babyBlue);
+    margin: 0;
+    padding: 0;
+    font-family: "MonserratSemiBoldItalic";
+  }  
+
+  .TablaDinamica.break-sm tbody tr td:nth-child(1) {
+    position: relative;
+    background: linear-gradient(
+      90deg,
+      var(--purple-sb-70) 0%,
+      var(--bluelight-sb-70) 100%
+    );
+    border-bottom: unset;
+    border-radius: 15px 15px 0px 0px;
+    width: 100%;
+    top: 0;
+    left: 0;
+  }
+  .TablaDinamica.break-sm table {
+    border-collapse: collapse;
+    border-spacing: 0; /* Equivalente a cellspacing="0" en HTML */
+    box-shadow: unset;
+    border-radius: 20px;
+  }
+
+  /**SOLO PARA DropDownTrespuntos */
+  .TablaDinamica.break-sm table .DropDownTrespuntos {
+    position: absolute;
+    right: 10px;
+    top: 0;
+    color: var(--babyBlue);
+  }
+  .TablaDinamica.break-sm table .DropDownTrespuntos .icon {
+    fill: var(--babyBlue);
+  }
+  .TablaDinamica.break-sm table .dropstart .dropdown-toggle::before {
+    color: var(--babyBlue);
+  }
+}
+
+@media (max-width: 768px) {
+  .TablaDinamica table tbody tr td .conBorde::before,
+  .TablaDinamica.break-md .TablaDinamicabtn-filtrar {
+    display: inline-block;
+  }
+  .TablaDinamica.break-md table {
+    display: block;
+    position: relative;
+  }
+  .TablaDinamica.break-md table thead {
+    background-color: var(--blueBerry);
+    position: relative;
+    width: 100%;
+    display: block;
+    max-height: 0px;
+    transition: max-height 0.5s ease;
+    border-radius: var(--border-radius-large) var(--border-radius-large) 0px 0px;
+  }
+  .TablaDinamica.break-md table .showHead {
+    max-height: 2000px; /* ajustar según sea necesario */
+  }
+  .TablaDinamica.break-md table thead tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    position: relative;
+  }
+  .TablaDinamica.break-md table thead tr th {
+    border-radius: unset;
+    background: unset;
+    width: 100% !important;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    border: unset;
+  }
+  .TablaDinamica.break-md .TablaDinamica_nombreCampo {
+    font-family: "MonserratSemiBold";
+    font-size: 0.8rem;
+  }
+  .TablaDinamica.break-md table thead .TablaDinamica_contenedorFiltro {
+    width: 60%;
+    display: flex;
+    justify-content: end;
+    padding: 0 15px;
+    background: unset;
+  }
+  .TablaDinamica.break-md .tablaDinamica-filtro-content select {
+    min-width: 200px;
+  }
+  .TablaDinamica.break-md .tablaDinamica-filtro-content input {
+    width: 100%;
+  }
+  .TablaDinamica.break-md .TablaDinamica_iconEditor {
+    background-color: var(--blueBerry);
+    border-radius: 50%;
+    top: 5px;
+    z-index: 10;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px,
+      rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+  }
+  .TablaDinamica.break-md tbody {
+    display: flex;
+    width: 100%;
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .TablaDinamica.break-md tbody tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;/**Ancho de la fila */
+    position: relative;
+    margin: 10px;
+    padding: 0px !important;
+    border-radius: 20px;
+    border: unset;
+    box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+  }
+
+  /**Cancelar Hover en tr */
+  /* .TablaDinamica.break-md tbody tr:hover {
+    background: unset;
+    background-color: unset;
+  } */
+
+  .TablaDinamica.break-md tbody tr td {
+    background-color: unset;
+    border-right: unset !important;
+    border-bottom: unset !important;
+    width: calc(100% - 20px);
+    min-height: 30px;
+    font-size: 12px;
+    padding: 10px;
+  }
+  .TablaDinamica.break-md table tbody tr .td-titulo {
+    display: inline-block;
+    background: var(--blueBerryPastel);
+    width: 30%;/**Ancho de la columna Titulo*/
+    min-width: 100px;
+    text-align: end;
+    padding: 0 10px 0px 5px;
+    margin: 0 5px 0px 0px;
+  }
+  .TablaDinamica.break-md tbody tr td .conBorde {
+    border-bottom: solid 1px var(--blueBerryPastel);
+  }
+  .TablaDinamica.break-md tbody tr td:nth-child(1) .td-titulo,
+  .TablaDinamica.break-md tbody tr td:nth-child(1) .conBorde {
+    background: unset !important;
+    border-bottom: unset;
+    width: auto;
+    font-size: 1rem;
+    color: var(--babyBlue);
+    margin: 0;
+    padding: 0;
+    font-family: "MonserratSemiBoldItalic";
+  }
+  .TablaDinamica.break-md tbody tr td:nth-child(1) {
+    position: relative;
+    background: linear-gradient(
+      90deg,
+      var(--purple-sb-70) 0%,
+      var(--bluelight-sb-70) 100%
+    );
+    border-bottom: unset;
+    border-radius: 15px 15px 0px 0px;
+    width: 100%;
+    top: 0;
+    left: 0;
+  }
+  .TablaDinamica.break-md table {
+    border-collapse: collapse;
+    border-spacing: 0; /* Esto es equivalente a cellspacing="0" en HTML */
+    box-shadow: unset;
+    border-radius: 20px;
+  }
+  /**SOLO PARA DropDownTrespuntos */
+  .TablaDinamica.break-md table .DropDownTrespuntos {
+    position: absolute;
+    right: 10px;
+    top: 0;
+    color: var(--babyBlue);
+  }
+  .TablaDinamica.break-md table .DropDownTrespuntos .icon {
+    fill: var(--babyBlue);
+  }
+  .TablaDinamica.break-md table .dropstart .dropdown-toggle::before {
+    color: var(--babyBlue);
+  }
+}
+
+@media (max-width: 992px) {
+  .TablaDinamica table tbody tr td .conBorde::before,
+  .TablaDinamica table tbody tr:hover td{
+    background: unset;
+    background-color: unset;
+  }
+  
+  .TablaDinamica.break-lg .TablaDinamicabtn-filtrar {
+    display: inline-block;
+  }
+  .TablaDinamica.break-lg table {
+    display: block;
+    position: relative;
+  }
+  .TablaDinamica.break-lg table thead {
+    background-color: var(--blueBerry);
+    border-radius: var(--border-radius-large) var(--border-radius-large) 0px 0px;
+    position: relative;
+    width: 100%;
+    display: block;
+    max-height: 0px;
+    transition: max-height 0.5s ease;
+  }
+  .TablaDinamica.break-lg table .showHead {
+    max-height: 2000px; /* o un valor adecuado */
+  }
+  .TablaDinamica.break-lg table thead tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    position: relative;
+  }
+  .TablaDinamica.break-lg table thead tr th {
+    border-radius: unset;
+    background: unset;
+    width: 100% !important;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    border: unset;
+  }
+  .TablaDinamica.break-lg table thead tr::after {
+    display: none;
+  }
+
+  .TablaDinamica.break-lg .TablaDinamica_nombreCampo {
+    font-family: "MonserratSemiBold";
+    font-size: 0.8rem;
+  }
+
+  .TablaDinamica.break-lg table thead .TablaDinamica_contenedorFiltro {
+    width: 60%;
+    display: flex;
+    justify-content: end;
+    padding: 0 15px;
+    background: unset;
+  }
+  .TablaDinamica.break-lg table thead .TablaDinamica_contenedorFiltro::before {
+    display: none;
+  }
+
+  .TablaDinamica.break-lg .tablaDinamica-filtro-content select {
+    min-width: 200px;
+  }
+  .TablaDinamica.break-lg .tablaDinamica-filtro-content input {
+    width: 100%;
+  }
+
+  .TablaDinamica.break-lg .TablaDinamica_iconEditor {
+    background-color: var(--blueBerry);
+    border-radius: 50%;
+    top: 5px;
+    z-index: 10;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px,
+      rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+  }
+
+  .TablaDinamica.break-lg tbody {
+    display: flex;
+    width: 100%;
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: center;
+    
+  }
+
+  .TablaDinamica.break-lg tbody tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;/**Ancho de la fila */
+    position: relative;
+    margin: 10px;
+    padding: 0px !important;
+    border-radius: 20px;
+    border: unset;
+    box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+  }
+
+  .TablaDinamica.break-lg tbody tr td {
+    background-color: unset;
+    border-right: unset !important;
+    border-bottom: unset !important;
+    width: calc(100% - 20px);
+    min-height: 30px;
+    font-size: 12px;
+    padding: 10px;
+  }
+  .TablaDinamica.break-lg table tbody tr .td-titulo {
+    display: inline-block;
+    background: var(--blueBerryPastel);
+    width: 30%;/**Ancho de la columna Titulo*/
+    min-width: 100px;
+    text-align: end;
+    padding: 0 10px 0px 5px;
+    margin: 0 5px 0px 0px;
+  }
+
+  .TablaDinamica.break-lg tbody tr td .conBorde {
+    border-bottom: solid 1px var(--blueBerryPastel);
+  }
+  .TablaDinamica.break-lg tbody tr td:nth-child(1) .td-titulo,
+  .TablaDinamica.break-lg tbody tr td:nth-child(1) .conBorde {
+    background: unset !important;
+    border-bottom: unset;
+    width: auto;
+    font-size: 1rem;
+    color: var(--babyBlue);
+    margin: 0;
+    padding: 0;
+    font-family: "MonserratSemiBoldItalic";
+  }
+  .TablaDinamica.break-lg tbody tr td:nth-child(1) {
+    position: relative;
+  }
+  .TablaDinamica.break-lg tbody tr td:nth-child(1) {
+    background: linear-gradient(
+      90deg,
+      var(--purple-sb-70) 0%,
+      var(--bluelight-sb-70) 100%
+    );
+    border-bottom: unset;
+    border-radius: 15px 15px 0px 0px;
+    width: 100%;
+    top: 0;
+    left: 0;
+  }
+  .TablaDinamica.break-lg table {
+    border-collapse: collapse;
+    border-spacing: 0; /* Esto es equivalente a cellspacing="0" en HTML */
+    box-shadow: unset;
+    border-radius: 20px;
+  }
+
+  /**SOLO PARA DropDownTrespuntos */
+  .TablaDinamica.break-lg table .DropDownTrespuntos {
+    position: absolute;
+    right: 10px;
+    top: 0;
+    color: var(--babyBlue);
+  }
+  .TablaDinamica.break-lg table .DropDownTrespuntos .icon {
+    fill: var(--babyBlue);
+  }
+  .TablaDinamica.break-lg table .dropstart .dropdown-toggle::before {
+    color: var(--babyBlue);
+  }
+
+  #limit-select {
+      padding: 0.3rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      min-width: 100px;
+  }
+  
+}
+
+/* Extensiones compatibles de ATS: ancho libre, altura y exportación. */
+
 .TablaDinamica_printControls {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 10px;
-}
-
-#limit-select {
-  padding: 0.3rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  min-width: 100px;
 }
 
 @media (min-width: 993px) {
@@ -708,735 +1436,6 @@ export default defineComponent({
 
   .TablaDinamica.h-100 .TablaDinamica_scrollContainer table thead tr th {
     background-color: var(--input-bg);
-  }
-}
-
-.TablaDinamica table {
-  border-collapse: collapse;
-  border-spacing: 0;
-  border-radius: var(--border-radius-large);
-  box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.10), 0px 1px 4px rgba(0, 0, 0, 0.08);
-}
-
-.TablaDinamica table thead {
-  overflow: hidden;
-  position: relative;
-  z-index: 1;
-  background-color: var(--input-bg);
-  box-shadow: none;
-}
-
-.TablaDinamica table thead tr th {
-  position: relative;
-  z-index: 0;
-  background-color: var(--input-bg);
-  background-image: linear-gradient(
-    90deg,
-    var(--purple-sb) 0%,
-    var(--purple-sb) 100%
-  );
-  background-repeat: no-repeat;
-  background-size: 100% 31px;
-  background-position: top left;
-  color: var(--txt-table-title);
-  font-family: "MonserratBoldItalic";
-  padding: 0;
-  border-bottom: none !important;
-}
-
-.TablaDinamica table thead tr th:first-child {
-  border-radius: var(--border-radius-small) 0px 0px 0px;
-}
-
-.TablaDinamica table thead tr th:last-child {
-  border-radius: 0px var(--border-radius-large) 0px 0px;
-}
-
-.TablaDinamica .TablaDinamica_nombreCampo {
-  z-index: 3;
-  position: relative;
-  min-height: 28px;
-  margin: 5px 12.5px;
-  text-align: center;
-  font-size: 13.5px;
-  margin-top: 8px;
-  height: 30px;
-  overflow-y: hidden;
-  padding: 5px 0px;
-}
-
-.TablaDinamica table thead tr::after {
-  display: none;
-}
-
-.TablaDinamica .TablaDinamica_contenedorFiltro {
-  position: relative;
-  background-color: var(--input-bg);
-  z-index: 3;
-  min-height: 45px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.TablaDinamica .TablaDinamica_contenedorFiltro .TablaDinamica_orderable div,
-.TablaDinamica .TablaDinamica_contenedorFiltro .TablaDinamica_iconfiltro div {
-  background-color: var(--input);
-  z-index: 3;
-  width: 24px;
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 32px;
-  margin-left: 15px;
-  border-radius: 10px 0px 0px 10px;
-}
-
-.TablaDinamica .TablaDinamica_contenedorFiltro .TablaDinamica_orderable svg,
-.TablaDinamica .TablaDinamica_contenedorFiltro .TablaDinamica_iconfiltro svg {
-  fill: var(--icon_color_table);
-  width: 12px;
-  font-size: 12px;
-}
-
-.TablaDinamica .TablaDinamica_contenedorFiltro .tablaDinamica-filtro-content {
-  position: relative;
-  z-index: 3;
-  background-color: var(--input-bg);
-  min-width: 55px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 90%;
-}
-
-.TablaDinamica
-  .TablaDinamica_contenedorFiltro
-  .tablaDinamica-filtro-content
-  div {
-  width: 100%;
-}
-
-.TablaDinamica
-  .TablaDinamica_contenedorFiltro
-  .tablaDinamica-filtro-content
-  input,
-.TablaDinamica
-  .TablaDinamica_contenedorFiltro
-  .tablaDinamica-filtro-content
-  select {
-  width: 90%;
-  height: 32px;
-  border-radius: 0px 10px 10px 0px;
-  padding: 0 10px;
-  margin: 5px 0;
-  font-size: 12px;
-  color: var(--txt-table);
-  border: unset;
-  background-color: var(--input);
-}
-
-.TablaDinamica table thead .tablaDinamica-filtro-content input:focus,
-.TablaDinamica table thead .tablaDinamica-filtro-content select:focus {
-  box-shadow: none !important;
-}
-
-.TablaDinamica table thead .TablaDinamica_contenedorFiltro::before {
-  content: "";
-  width: 100%;
-  height: 45px;
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  color: var(--babyBlue);
-  z-index: 2;
-  background-color: var(--input-bg);
-  box-shadow: 0px 8px 12px -6px rgba(0,0,0,0.15);
-}
-
-.TablaDinamica .TablaDinamica_orderable {
-  min-height: 24px;
-}
-
-.TablaDinamica table tbody tr td {
-  padding: 0px 16px;
-  padding-top: 2px;
-  border: unset;
-  font-size: 12px;
-  background-color: var(--bg-table);
-  color: var(--txt-table);
-  font-family: "MonserratSemiBold";
-  border-bottom: 1.5px solid var(--blueBerryPastel);
-}
-
-.TablaDinamica table tbody tr td .conBorde {
-  min-height: 35px;
-  max-height: 50px;
-  display: flex;
-  align-items: start;
-  overflow: hidden;
-  position: relative;
-  height: 50px;
-  padding: 10px 0px 0px 0px;
-}
-
-.TablaDinamica table tbody tr td .conBordeCentrado {
-  min-height: 35px;
-  max-height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  position: relative;
-  height: 50px;
-  padding: 10px 0px 0px 0px;
-}
-
-.TablaDinamica table tbody tr td .conBorde::before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 20px;
-  pointer-events: none;
-}
-
-.TablaDinamica table tbody tr td .conBorde.controles {
-  all: unset;
-}
-
-.TablaDinamica table tbody tr:hover td {
-  background: var(--bg-table-hover);
-}
-
-.TablaDinamica table tbody tr .td-titulo {
-  display: none;
-}
-
-.TablaDinamica table tbody tr td:last-child {
-  border-right: unset;
-}
-
-.TablaDinamica table tbody tr:last-child td {
-  border-bottom: unset;
-}
-
-.TablaDinamica table tbody :last-child td:first-child {
-  border-radius: 0px 0px 0px var(--border-radius-small);
-}
-
-.TablaDinamica table tbody :last-child td:last-child {
-  border-radius: 0px 0px var(--border-radius-small) 0px;
-}
-
-.TablaDinamicaFooter {
-  background: var(--blanco);
-}
-
-.TablaDinamica .TablaDinamicaFooter_pagination nav .pagination {
-  background: linear-gradient(
-    90deg,
-    var(--purple-sb-70) 0%,
-    var(--bluelight-sb-70) 100%
-  );
-  width: fit-content;
-  border-radius: 10px;
-  background: var(--bluelight-sb-70);
-}
-
-.TablaDinamica .TablaDinamicaFooter_pagination nav .pagination .active a {
-  color: var(--purple-sb);
-  border: unset;
-}
-
-.TablaDinamica .TablaDinamicaFooter_pagination nav .pagination li a {
-  background-color: var(--bg-table);
-  color: var(--footer-table-txt);
-  font-family: "MonserratSemiBold";
-  font-size: 14px;
-  border: var(--footer-table-bg);
-  transition: all .2s ease;
-}
-
-.TablaDinamica .TablaDinamicaFooter_pagination nav .pagination li a:hover {
-  transform: translateY(-1px);
-  opacity: .9;
-}
-
-@media (max-width: 576px) {
-  .TablaDinamica table tbody tr td .conBorde::before,
-  .TablaDinamica.break-sm .TablaDinamicabtn-filtrar {
-    display: inline-block;
-  }
-  .TablaDinamica.break-sm table {
-    display: block;
-    position: relative;
-  }
-  .TablaDinamica.break-sm table thead {
-    background-color: var(--blueBerry);
-    border-radius: var(--border-radius-large) var(--border-radius-large) 0px 0px;
-    position: relative;
-    width: 100%;
-    display: block;
-    max-height: 0px;
-    transition: max-height 0.5s ease;
-  }
-  .TablaDinamica.break-sm table .showHead {
-    max-height: 2000px;
-  }
-  .TablaDinamica.break-sm table thead tr {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    position: relative;
-  }
-  .TablaDinamica.break-sm table thead tr th {
-    border-radius: unset;
-    background-color: var(--input-bg);
-    background-image: linear-gradient(
-      90deg,
-      var(--purple-sb) 0%,
-      var(--purple-sb) 100%
-    );
-    background-repeat: no-repeat;
-    background-size: 100% 31px;
-    background-position: top left;
-    width: 100% !important;
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    border: unset;
-  }
-  .TablaDinamica.break-sm .TablaDinamica_nombreCampo {
-    font-family: "MonserratSemiBold";
-    font-size: 0.8rem;
-  }
-  .TablaDinamica.break-sm table thead .TablaDinamica_contenedorFiltro {
-    width: 60%;
-    display: flex;
-    justify-content: end;
-    padding: 0 15px;
-    background: var(--input-bg);
-  }
-  .TablaDinamica.break-sm .tablaDinamica-filtro-content select {
-    min-width: 200px;
-  }
-  .TablaDinamica.break-sm .tablaDinamica-filtro-content input {
-    width: 100%;
-  }
-  .TablaDinamica.break-sm .TablaDinamica_iconEditor_container {
-    top: 5px;
-  }
-  .TablaDinamica.break-sm .TablaDinamica_iconEditor {
-    background-color: var(--blueBerry);
-    border-radius: 50%;
-    z-index: 10;
-    box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px,
-      rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
-  }
-  .TablaDinamica.break-sm tbody {
-    display: flex;
-    width: 100%;
-    position: relative;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .TablaDinamica.break-sm tbody tr {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    position: relative;
-    margin: 10px;
-    padding: 0px !important;
-    border-radius: 20px;
-    border: unset;
-    box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
-  }
-  .TablaDinamica.break-sm tbody tr td {
-    background-color: unset;
-    border-right: unset !important;
-    border-bottom: unset !important;
-    width: calc(100% - 20px);
-    min-height: 30px;
-    font-size: 12px;
-    padding: 10px;
-  }
-  .TablaDinamica.break-sm table tbody tr .td-titulo {
-    display: inline-block;
-    background: var(--blueBerryPastel);
-    width: 30%;
-    min-width: 100px;
-    text-align: end;
-    padding: 0 10px 0px 5px;
-    margin: 0 5px 0px 0px;
-  }
-  .TablaDinamica.break-sm tbody tr td .conBorde {
-    border-bottom: solid 1px var(--blueBerryPastel);
-  }
-  .TablaDinamica.break-sm tbody tr td:nth-child(1) .td-titulo,
-  .TablaDinamica.break-sm tbody tr td:nth-child(1) .conBorde {
-    background: unset !important;
-    border-bottom: unset;
-    width: auto;
-    font-size: 1rem;
-    color: var(--babyBlue);
-    margin: 0;
-    padding: 0;
-    font-family: "MonserratSemiBoldItalic";
-  }
-  .TablaDinamica.break-sm tbody tr td:nth-child(1) {
-    position: relative;
-    background: linear-gradient(
-      90deg,
-      var(--purple-sb-70) 0%,
-      var(--bluelight-sb-70) 100%
-    );
-    border-bottom: unset;
-    border-radius: 15px 15px 0px 0px;
-    width: 100%;
-    top: 0;
-    left: 0;
-  }
-  .TablaDinamica.break-sm table {
-    border-collapse: collapse;
-    border-spacing: 0;
-    box-shadow: unset;
-    border-radius: 20px;
-  }
-  .TablaDinamica.break-sm table .DropDownTrespuntos {
-    position: absolute;
-    right: 10px;
-    top: 0;
-    color: var(--babyBlue);
-  }
-  .TablaDinamica.break-sm table .DropDownTrespuntos .icon {
-    fill: var(--babyBlue);
-  }
-  .TablaDinamica.break-sm table .dropstart .dropdown-toggle::before {
-    color: var(--babyBlue);
-  }
-}
-
-@media (max-width: 768px) {
-  .TablaDinamica table tbody tr td .conBorde::before,
-  .TablaDinamica.break-md .TablaDinamicabtn-filtrar {
-    display: inline-block;
-  }
-  .TablaDinamica.break-md table {
-    display: block;
-    position: relative;
-  }
-  .TablaDinamica.break-md table thead {
-    background-color: var(--blueBerry);
-    position: relative;
-    width: 100%;
-    display: block;
-    max-height: 0px;
-    transition: max-height 0.5s ease;
-    border-radius: var(--border-radius-large) var(--border-radius-large) 0px 0px;
-  }
-  .TablaDinamica.break-md table .showHead {
-    max-height: 2000px;
-  }
-  .TablaDinamica.break-md table thead tr {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    position: relative;
-  }
-  .TablaDinamica.break-md table thead tr th {
-    border-radius: unset;
-    background-color: var(--input-bg);
-    background-image: linear-gradient(
-      90deg,
-      var(--purple-sb) 0%,
-      var(--purple-sb) 100%
-    );
-    background-repeat: no-repeat;
-    background-size: 100% 31px;
-    background-position: top left;
-    width: 100% !important;
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    border: unset;
-  }
-  .TablaDinamica.break-md .TablaDinamica_nombreCampo {
-    font-family: "MonserratSemiBold";
-    font-size: 0.8rem;
-  }
-  .TablaDinamica.break-md table thead .TablaDinamica_contenedorFiltro {
-    width: 60%;
-    display: flex;
-    justify-content: end;
-    padding: 0 15px;
-    background: var(--input-bg);
-  }
-  .TablaDinamica.break-md .tablaDinamica-filtro-content select {
-    min-width: 200px;
-  }
-  .TablaDinamica.break-md .tablaDinamica-filtro-content input {
-    width: 100%;
-  }
-  .TablaDinamica.break-md .TablaDinamica_iconEditor_container {
-    top: 5px;
-  }
-  .TablaDinamica.break-md .TablaDinamica_iconEditor {
-    background-color: var(--blueBerry);
-    border-radius: 50%;
-    z-index: 10;
-    box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px,
-      rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
-  }
-  .TablaDinamica.break-md tbody {
-    display: flex;
-    width: 100%;
-    position: relative;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .TablaDinamica.break-md tbody tr {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    position: relative;
-    margin: 10px;
-    padding: 0px !important;
-    border-radius: 20px;
-    border: unset;
-    box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
-  }
-  .TablaDinamica.break-md tbody tr td {
-    background-color: unset;
-    border-right: unset !important;
-    border-bottom: unset !important;
-    width: calc(100% - 20px);
-    min-height: 30px;
-    font-size: 12px;
-    padding: 10px;
-  }
-  .TablaDinamica.break-md table tbody tr .td-titulo {
-    display: inline-block;
-    background: var(--blueBerryPastel);
-    width: 30%;
-    min-width: 100px;
-    text-align: end;
-    padding: 0 10px 0px 5px;
-    margin: 0 5px 0px 0px;
-  }
-  .TablaDinamica.break-md tbody tr td .conBorde {
-    border-bottom: solid 1px var(--blueBerryPastel);
-  }
-  .TablaDinamica.break-md tbody tr td:nth-child(1) .td-titulo,
-  .TablaDinamica.break-md tbody tr td:nth-child(1) .conBorde {
-    background: unset !important;
-    border-bottom: unset;
-    width: auto;
-    font-size: 1rem;
-    color: var(--babyBlue);
-    margin: 0;
-    padding: 0;
-    font-family: "MonserratSemiBoldItalic";
-  }
-  .TablaDinamica.break-md tbody tr td:nth-child(1) {
-    position: relative;
-    background: linear-gradient(
-      90deg,
-      var(--purple-sb-70) 0%,
-      var(--bluelight-sb-70) 100%
-    );
-    border-bottom: unset;
-    border-radius: 15px 15px 0px 0px;
-    width: 100%;
-    top: 0;
-    left: 0;
-  }
-  .TablaDinamica.break-md table {
-    border-collapse: collapse;
-    border-spacing: 0;
-    box-shadow: unset;
-    border-radius: 20px;
-  }
-  .TablaDinamica.break-md table .DropDownTrespuntos {
-    position: absolute;
-    right: 10px;
-    top: 0;
-    color: var(--babyBlue);
-  }
-  .TablaDinamica.break-md table .DropDownTrespuntos .icon {
-    fill: var(--babyBlue);
-  }
-  .TablaDinamica.break-md table .dropstart .dropdown-toggle::before {
-    color: var(--babyBlue);
-  }
-}
-
-@media (max-width: 992px) {
-  .TablaDinamica table tbody tr td .conBorde::before,
-  .TablaDinamica table tbody tr:hover td {
-    background: unset;
-    background-color: unset;
-  }
-  .TablaDinamica.break-lg .TablaDinamicabtn-filtrar {
-    display: inline-block;
-  }
-  .TablaDinamica.break-lg table {
-    display: block;
-    position: relative;
-  }
-  .TablaDinamica.break-lg table thead {
-    background-color: var(--blueBerry);
-    border-radius: var(--border-radius-large) var(--border-radius-large) 0px 0px;
-    position: relative;
-    width: 100%;
-    display: block;
-    max-height: 0px;
-    transition: max-height 0.5s ease;
-  }
-  .TablaDinamica.break-lg table .showHead {
-    max-height: 2000px;
-  }
-  .TablaDinamica.break-lg table thead tr {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    position: relative;
-  }
-  .TablaDinamica.break-lg table thead tr th {
-    border-radius: unset;
-    background-color: var(--input-bg);
-    background-image: linear-gradient(
-      90deg,
-      var(--purple-sb) 0%,
-      var(--purple-sb) 100%
-    );
-    background-repeat: no-repeat;
-    background-size: 100% 31px;
-    background-position: top left;
-    width: 100% !important;
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    border: unset;
-  }
-  .TablaDinamica.break-lg table thead tr::after {
-    display: none;
-  }
-  .TablaDinamica.break-lg .TablaDinamica_nombreCampo {
-    font-family: "MonserratSemiBold";
-    font-size: 0.8rem;
-  }
-  .TablaDinamica.break-lg table thead .TablaDinamica_contenedorFiltro {
-    width: 60%;
-    display: flex;
-    justify-content: end;
-    padding: 0 15px;
-    background: var(--input-bg);
-  }
-  .TablaDinamica.break-lg table thead .TablaDinamica_contenedorFiltro::before {
-    display: none;
-  }
-  .TablaDinamica.break-lg .tablaDinamica-filtro-content select {
-    min-width: 200px;
-  }
-  .TablaDinamica.break-lg .tablaDinamica-filtro-content input {
-    width: 100%;
-  }
-  .TablaDinamica.break-lg .TablaDinamica_iconEditor_container {
-    top: 5px;
-  }
-  .TablaDinamica.break-lg .TablaDinamica_iconEditor {
-    background-color: var(--blueBerry);
-    border-radius: 50%;
-    z-index: 10;
-    box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px,
-      rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
-  }
-  .TablaDinamica.break-lg tbody {
-    display: flex;
-    width: 100%;
-    position: relative;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .TablaDinamica.break-lg tbody tr {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    position: relative;
-    margin: 10px;
-    padding: 0px !important;
-    border-radius: 20px;
-    border: unset;
-    box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
-  }
-  .TablaDinamica.break-lg tbody tr td {
-    background-color: unset;
-    border-right: unset !important;
-    border-bottom: unset !important;
-    width: calc(100% - 20px);
-    min-height: 30px;
-    font-size: 12px;
-    padding: 10px;
-  }
-  .TablaDinamica.break-lg table tbody tr .td-titulo {
-    display: inline-block;
-    background: var(--blueBerryPastel);
-    width: 30%;
-    min-width: 100px;
-    text-align: end;
-    padding: 0 10px 0px 5px;
-    margin: 0 5px 0px 0px;
-  }
-  .TablaDinamica.break-lg tbody tr td .conBorde {
-    border-bottom: solid 1px var(--blueBerryPastel);
-  }
-  .TablaDinamica.break-lg tbody tr td:nth-child(1) .td-titulo,
-  .TablaDinamica.break-lg tbody tr td:nth-child(1) .conBorde {
-    background: unset !important;
-    border-bottom: unset;
-    width: auto;
-    font-size: 1rem;
-    color: var(--babyBlue);
-    margin: 0;
-    padding: 0;
-    font-family: "MonserratSemiBoldItalic";
-  }
-  .TablaDinamica.break-lg tbody tr td:nth-child(1) {
-    position: relative;
-    background: linear-gradient(
-      90deg,
-      var(--purple-sb-70) 0%,
-      var(--bluelight-sb-70) 100%
-    );
-    border-bottom: unset;
-    border-radius: 15px 15px 0px 0px;
-    width: 100%;
-    top: 0;
-    left: 0;
-  }
-  .TablaDinamica.break-lg table {
-    border-collapse: collapse;
-    border-spacing: 0;
-    box-shadow: unset;
-    border-radius: 20px;
-  }
-  .TablaDinamica.break-lg table .DropDownTrespuntos {
-    position: absolute;
-    right: 10px;
-    top: 0;
-    color: var(--babyBlue);
-  }
-  .TablaDinamica.break-lg table .DropDownTrespuntos .icon {
-    fill: var(--babyBlue);
-  }
-  .TablaDinamica.break-lg table .dropstart .dropdown-toggle::before {
-    color: var(--babyBlue);
   }
 }
 </style>

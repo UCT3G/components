@@ -31,7 +31,8 @@
 
                 <template v-if="fila_data['col-'+index][0][0].valor">
                   <component :is="getComponent(fila_data['col-'+index][0][0].nombre_componente)" 
-                  v-bind="fila_data['col-'+index][0][0].valor" ></component>
+                  v-bind="fila_data['col-'+index][0][0].valor"
+                  @elementoSeleccionado="button_evento(fila_data, index, $event)" ></component>
                 </template>
                   
               </div>
@@ -89,21 +90,95 @@
     setup(props,context) {
 
       const getIndicadorClass = (fila_data) => {
-        if (!props.Indicadores || !fila_data.indicador) {
-          return ''; // Si Indicadores es false o no hay indicador, no aplica ninguna clase
+        // Si no hay semáforo activo o no existe indicador, no aplica color
+        if (!props.json.semaforo?.activo_tabla || !Array.isArray(props.json.semaforo.colores)) {
+          if (props.Indicadores && fila_data.indicador != null) {
+            const valor = Number(fila_data.indicador);
+            if (valor >= 99.98) return 'azul';
+            if (valor > 98 && valor <= 99.97) return 'verde';
+            if (valor < 97.99) return 'rojo';
+          }
+          return '';
+        }
+        const semaforo = props.json.semaforo;
+  
+        // Recupera el nombre de la columna del semáforo
+        const nombreColumna = semaforo.nombre_columna;
+
+        // Accede dinámicamente a fila_data usando el nombre de la columna
+        const indicador = fila_data[nombreColumna];
+
+        if (indicador === undefined) {
+          return ''; // Si no existe el indicador, no se aplica color
         }
 
-        const indicador = fila_data.indicador;
+        // Función para normalizar valores (fechas DD-MM-YYYY a YYYY-MM-DD o strings numéricos a Número)
+        const normalizarDato = (val) => {
+          if (typeof val === 'string') {
+            const regexFecha = /^(\d{2})[-/](\d{2})[-/](\d{4})$/;
+            const match = val.match(regexFecha);
+            if (match) {
+              return `${match[3]}-${match[2]}-${match[1]}`; // YYYY-MM-DD para comparaciones de texto correctas
+            }
+            const numVal = parseFloat(val);
+            if (!isNaN(numVal)) {
+              return numVal;
+            }
+          }
+          return val;
+        };
 
-        if (indicador >= 99.98) {
-          return 'azul'; // Aplica clase azul si el indicador es mayor o igual a 99.98
-        } else if (indicador > 98 && indicador <= 99.97) {
-          return 'verde'; // Aplica clase verde si el indicador está entre 98 y 99.97
-        } else if (indicador < 97.99) {
-          return 'rojo'; // Aplica clase rojo si el indicador es menor a 97.99
+        const indNormalizado = normalizarDato(indicador);
+
+        // Recorremos las reglas del semáforo
+        for (const colorRule of semaforo.colores) {
+          var valorInicial;
+          var valorFinal;
+          var hoy = new Date();
+
+          if (colorRule.valor_inicial == 'hoy') {
+            // Genera fecha en formato YYYY-MM-DD para comparar
+            valorInicial = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+          } else {
+            valorInicial = normalizarDato(colorRule.valor_inicial);
+          }
+
+          if (colorRule.valor_final == 'hoy') {
+            valorFinal = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+          } else {
+            valorFinal = normalizarDato(colorRule.valor_final);
+          }
+
+          // VALIDA SI TRAE VALORES POR COLUMNA SECUNDARIA
+          if (colorRule.valor_inicial_col?.trim?.() !== "") {
+            if (colorRule.valor_inicial_col in fila_data) {
+              valorInicial = normalizarDato(fila_data[colorRule.valor_inicial_col]);
+            }
+          }
+
+          if (colorRule.valor_final_col?.trim?.() !== "") {
+            if (colorRule.valor_final_col in fila_data) {
+              valorFinal = normalizarDato(fila_data[colorRule.valor_final_col]);
+            }
+          }
+
+          // Comprobamos la regla "mayor"
+          if (colorRule.regla == 'mayor' && indNormalizado > valorInicial) {
+            return colorRule.color;
+          }
+
+          // Comprobamos la regla "rango"
+          if (colorRule.regla == 'entre' && indNormalizado >= valorInicial && indNormalizado <= valorFinal) {
+            return colorRule.color;
+          }
+
+          // Comprobamos la regla "menor"
+          if (colorRule.regla == 'menor' && indNormalizado < valorFinal) {
+            return colorRule.color;
+          }
         }
 
-        return ''; // Si no entra en ninguna condición, no aplica ninguna clase
+        return ''; // No aplica ningún color si no cumple con ninguna regla
       };
 
 
@@ -111,6 +186,8 @@
         switch (nombre_componente) {
           case 'ListaDesplegableSimpleSTR':
             return defineAsyncComponent(() => import('@/components/ListaDesplegable/ListaDesplegableSimpleSTR.vue')); 
+          case 'DropDownTrespuntos':
+            return defineAsyncComponent(() => import('@/components/ListaDesplegable/DropDownTrespuntos.vue'));
           case 'InputSwitch':
             return defineAsyncComponent(() => import('@/components/Inputs/InputSwitch.vue'));         
           

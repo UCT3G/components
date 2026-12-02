@@ -36,14 +36,14 @@
                 placeholder="..."
               />
               <input
-                v-if="columna.type == 'number'"
+                v-if="['number', 'number_mayor_igual_que', 'number_menor_que'].includes(columna.type)"
                 @change="actualizarValor($event, index)"
                 type="number"
                 class="form-control"
                 placeholder="..."
               />
               <input
-                v-if="columna.type == 'date'"
+                v-if="['date', 'date_mayor_igual_que', 'date_menor_que'].includes(columna.type)"
                 @change="actualizarValor($event, index)"
                 type="date"
                 class="form-control"
