@@ -1,5 +1,5 @@
 <template>
-  <section class="semaforo" aria-label="Resumen de usuarios">
+  <section class="semaforo" :class="{ 'semaforo--compacto': compacto }" :aria-label="etiqueta">
     <div v-for="grupo in grupos" :key="grupo.id" class="indicador" :class="grupo.estilo" :title="grupo.criterio">
       <span class="indicador-icono" aria-hidden="true"><img :src="iconoResumen" alt=""></span>
       <div class="indicador-datos">
@@ -13,32 +13,41 @@
 <script setup>
 import iconoResumen from '@/assets/images/icons/recurso-imagen.svg';
 
-defineProps({ resumen: { type: Object, default: null } });
-
-const grupos = [
-  { id: 'total', titulo: 'Total de usuarios', estilo: 'total' },
-  { id: 'verde', titulo: 'Perfiles completos', estilo: 'aprobado', criterio: 'Aprobados sin diferencias en datos comparables' },
-  { id: 'amarillo', titulo: 'Perfiles pendientes', estilo: 'pendiente', criterio: 'Pendientes de aprobación, con diferencias o con datos insuficientes' },
-  { id: 'rojo', titulo: 'Requieren atención', estilo: 'alerta', criterio: 'Rechazados o con inconsistencias entre documentos' },
-];
+// Los ids de los grupos corresponden a las claves del objeto resumen.
+defineProps({
+  resumen: { type: Object, default: null },
+  etiqueta: { type: String, default: 'Resumen de usuarios' },
+  compacto: { type: Boolean, default: true },
+  grupos: {
+    type: Array,
+    default: () => [
+      { id: 'total', titulo: 'Total de usuarios', estilo: 'total' },
+      { id: 'verde', titulo: 'Perfiles completos', estilo: 'aprobado', criterio: 'Aprobados sin diferencias en datos comparables' },
+      { id: 'amarillo', titulo: 'Perfiles pendientes', estilo: 'pendiente', criterio: 'Pendientes de aprobación, con diferencias o con datos insuficientes' },
+      { id: 'rojo', titulo: 'Requieren atención', estilo: 'alerta', criterio: 'Rechazados o con inconsistencias entre documentos' },
+    ],
+  },
+});
 </script>
 
 <style scoped>
 .semaforo {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.25vw, 22px);
-  margin-right: clamp(0px, .8vw, 14px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--semaforo-ancho, 220px)), 1fr));
+  align-items: stretch;
+  gap: var(--semaforo-gap, 10px);
+  min-width: 0;
+  margin: 0;
 }
 .indicador {
   display: flex;
   align-items: center;
-  gap: clamp(10px, .8vw, 14px);
   min-width: 0;
-  min-height: clamp(88px, 7.75vw, 128px);
-  padding: 12px 8px;
+  box-sizing: border-box;
+  gap: 12px;
+  padding: 14px;
   border: 1px solid var(--indicador-borde);
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--indicador-fondo);
   color: var(--black, #111);
   text-align: left;
@@ -46,14 +55,30 @@ const grupos = [
 .indicador-icono {
   display: grid;
   place-items: center;
-  flex: 0 0 clamp(42px, 5.2vw, 86px);
-  aspect-ratio: 1;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--highlighter);
 }
 .indicador-icono img { width: 61%; opacity: .28; }
-.indicador-datos { display: grid; gap: 6px; font-size: clamp(.95rem, 1.45vw, 1.5rem); font-weight: 700; }
-.indicador strong { font-size: clamp(2rem, 3.25vw, 3.5rem); line-height: 1.04; font-variant-numeric: tabular-nums; }
+.indicador-datos {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  font-size: .85rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.indicador strong { font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.semaforo--compacto {
+  --semaforo-ancho: 190px;
+}
+.semaforo--compacto .indicador { padding: 15px 12px; gap: 50px; }
+.semaforo--compacto .indicador-icono { flex-basis: 52px; width: 52px; height: 52px; }
+.semaforo--compacto .indicador-datos { font-size: 1.1rem; gap: 2px; }
+.semaforo--compacto .indicador strong { font-size: 1.4rem; text-align: center; }
 .total {
   --indicador-fondo: var(--kpi-total-bg);
   --indicador-borde: var(--kpi-total-icon);
@@ -70,6 +95,6 @@ const grupos = [
   --indicador-fondo: var(--kpi-alerta-bg);
   --indicador-borde: var(--kpi-alerta-icon);
 }
-@media (max-width: 900px) { .semaforo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 360px) { .semaforo { grid-template-columns: 1fr; } }
+
+
 </style>
