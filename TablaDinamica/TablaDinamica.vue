@@ -52,7 +52,11 @@
           @turnOnFormularioCRUD="ShowFormularioCRUD"
           @fila_click="handleFilaClick"
           :Indicadores="Indicadores"
-        ></TablaBody>
+        >
+          <template v-if="$slots.acciones" #acciones="datos">
+            <slot name="acciones" v-bind="datos" />
+          </template>
+        </TablaBody>
       </table>
     </div>
     <TablaFooter :json="json" @cambiarPagina="CambiarPagina" :class="{ 'flex-shrink-0': fullHeight }"></TablaFooter>
@@ -179,6 +183,9 @@ export default defineComponent({
     "filtroTotal"
   ],
   setup(props, { emit }) {
+    let tablaActiva = true;
+    let ultimaConsulta = 0;
+    onUnmounted(() => { tablaActiva = false; ultimaConsulta++; });
     const selectedLimit = ref(5);
     const visibleFormCRUD = ref(false);
     const store = useStore();
@@ -192,7 +199,7 @@ export default defineComponent({
     const getFormularioPorNombre = (nombre) =>
       store.getters["reporteador/getFormularioPorNombre"](nombre);
 
-    const mostrarFiltros = ref(false);  
+    const mostrarFiltros = ref(false);
     const visible_editor_tabla = ref(false);
     const modalEditar = ref(null);
     const token = store.state.user.token;
@@ -252,7 +259,7 @@ export default defineComponent({
       },
       { deep: true }
     );
-    
+
     watch(
       json, // Watching the ref directly
       () => {
@@ -271,7 +278,7 @@ export default defineComponent({
       if (props.liberarAncho) {
         baseClases += " liberar-ancho";
       }
-      
+
       if (props.fullHeight) {
         baseClases += " d-flex flex-column h-100 overflow-hidden";
       }
@@ -341,6 +348,8 @@ export default defineComponent({
     };
 
    const filtrar = async () => {
+      if (!tablaActiva) return;
+      const consulta = ++ultimaConsulta;
       try {
         let tbase = props.tablaBase;
         tbase.json_tabla = JSON.stringify(json.value);
@@ -354,6 +363,7 @@ export default defineComponent({
           tablaBase: tbase,
         });
 
+        if (!tablaActiva || consulta !== ultimaConsulta) return;
         data_table.value = {
           valor: res.data.data_table.registros,
           idGenerales: res.data.data_table.idGenerales,
@@ -372,6 +382,7 @@ export default defineComponent({
         emit("finalizarRenderBody");
         emit("filtroTotal", json.value.registros_filtrados);
       } catch (error) {
+        if (!tablaActiva || consulta !== ultimaConsulta) return;
         console.error("OcurriÃ³ un error en filtrar:", error);
         // Manejar el error adecuadamente aquÃ­
         cargando.value = false; // Asegurarse de que la indicaciÃ³n de carga se detenga en caso de error
@@ -499,7 +510,7 @@ export default defineComponent({
       if(limit == 'Todos'){
         limit = json.value.registros_filtrados;
       }
-      
+
       tbase.fin = limit;
       tbase.no_filas = limit;
       jsonTabla.no_filas = limit;
@@ -595,7 +606,7 @@ export default defineComponent({
 
 .TablaDinamica .TablaDinamicabtn-filtrar {
   display: none;
-  
+
 }
 .TablaDinamica_iconEditor {
   position: absolute;
@@ -778,9 +789,9 @@ export default defineComponent({
     overflow: hidden;
     position: relative;
     height: 50px;
-    padding: 10px 0px 0px 0px;   
+    padding: 10px 0px 0px 0px;
     position: relative;
-  } 
+  }
 
   .TablaDinamica table tbody tr td .conBordeCentrado {
     min-height: 35px;
@@ -791,7 +802,7 @@ export default defineComponent({
     overflow: hidden;
     position: relative;
     height: 50px;
-    padding: 10px 0px 0px 0px;   
+    padding: 10px 0px 0px 0px;
     position: relative;
 }
 
@@ -812,7 +823,7 @@ export default defineComponent({
 
   .TablaDinamica table tbody tr:hover td {
     background: var(--bg-table-hover);
-    
+
   }
 .TablaDinamica table tbody tr .td-titulo {
   display: none;
@@ -869,7 +880,7 @@ export default defineComponent({
 
 /*estilos de a¿la tabla que aplican de 768px hacia abajo */
 @media (max-width: 576px) {
-  .TablaDinamica table tbody tr td .conBorde::before 
+  .TablaDinamica table tbody tr td .conBorde::before
   .TablaDinamica.break-sm .TablaDinamicabtn-filtrar {
     display: inline-block;
   }
@@ -917,7 +928,7 @@ export default defineComponent({
     padding: 0 15px;
     background: unset;
   }
-  
+
   .TablaDinamica.break-sm .tablaDinamica-filtro-content select {
     min-width: 200px;
   }
@@ -987,7 +998,7 @@ export default defineComponent({
     margin: 0;
     padding: 0;
     font-family: "MonserratSemiBoldItalic";
-  }  
+  }
 
   .TablaDinamica.break-sm tbody tr td:nth-child(1) {
     position: relative;
@@ -1183,7 +1194,7 @@ export default defineComponent({
     background: unset;
     background-color: unset;
   }
-  
+
   .TablaDinamica.break-lg .TablaDinamicabtn-filtrar {
     display: inline-block;
   }
@@ -1261,7 +1272,7 @@ export default defineComponent({
     position: relative;
     flex-wrap: wrap;
     justify-content: center;
-    
+
   }
 
   .TablaDinamica.break-lg tbody tr {
@@ -1351,7 +1362,7 @@ export default defineComponent({
       border-radius: 4px;
       min-width: 100px;
   }
-  
+
 }
 
 /* Extensiones compatibles de ATS: ancho libre, altura y exportación. */
