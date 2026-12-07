@@ -327,7 +327,7 @@
         if (props.columnaFija.includes(index + 1)) {
           estilos.position = 'sticky';
           estilos.zIndex = 6;
-          estilos.backgroundColor = 'var(--bg-table)';
+          estilos.backgroundColor = 'var(--tabla-dinamica-fondo-fijo, var(--bg-table))';
           estilos.boxShadow = '2px 0 0 var(--blueBerryPastel)';
 
           if (props.stickyOffsets && props.stickyOffsets[index] !== undefined) {
