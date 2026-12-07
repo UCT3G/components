@@ -1,7 +1,7 @@
 <template>
   <section class="semaforo" :class="{ 'semaforo--compacto': compacto }" :aria-label="etiqueta">
     <div v-for="grupo in grupos" :key="grupo.id" class="indicador" :class="grupo.estilo" :title="grupo.criterio">
-      <span class="indicador-icono" aria-hidden="true"><img :src="iconoResumen" alt=""></span>
+      <span class="indicador-icono" aria-hidden="true"><img :src="grupo.icono || iconosResumen[grupo.id] || iconoResumen" alt=""></span>
       <div class="indicador-datos">
         <span>{{ grupo.titulo }}</span>
         <strong>{{ resumen?.[grupo.id] ?? '—' }}</strong>
@@ -12,6 +12,17 @@
 
 <script setup>
 import iconoResumen from '@/assets/images/icons/recurso-imagen.svg';
+import iconoUsuarios from '@/assets/images/iconos_ats/RECLUTAMIENTO/usuarios.svg';
+import iconoCompleto from '@/assets/images/iconos_ats/RECLUTAMIENTO/usuario_completo.svg';
+import iconoPendiente from '@/assets/images/iconos_ats/RECLUTAMIENTO/usuario_precaucion.svg';
+import iconoAtencion from '@/assets/images/iconos_ats/RECLUTAMIENTO/usuario_error.svg';
+
+const iconosResumen = {
+  total: iconoUsuarios,
+  verde: iconoCompleto,
+  amarillo: iconoPendiente,
+  rojo: iconoAtencion,
+};
 
 // Los ids de los grupos corresponden a las claves del objeto resumen.
 defineProps({
@@ -59,9 +70,9 @@ defineProps({
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--highlighter);
+  /*background: var(--highlighter);*/
 }
-.indicador-icono img { width: 61%; opacity: .28; }
+.indicador-icono img { width: 70%; height: 70%; object-fit: contain; }
 .indicador-datos {
   display: grid;
   min-width: 0;
