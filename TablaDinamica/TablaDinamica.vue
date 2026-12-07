@@ -11,8 +11,14 @@
 
     <DynamicSvgLoader
         class="TablaDinamica_iconEditor"
-        title="vista edicion"
+        title="Editar tabla dinámica"
+        aria-label="Editar tabla dinámica"
+        aria-haspopup="dialog"
+        role="button"
+        tabindex="0"
         @click="turnOnEditable"
+        @keydown.enter.prevent="turnOnEditable"
+        @keydown.space.prevent="turnOnEditable"
         fileName="icons/UCT_ADMIN/COMPETENCIAS-13"
         width_icon="20px"
         :icon_active="true"
@@ -30,11 +36,17 @@
       </select>
     </div>
     <div class="TablaDinamica_scrollContainer" :class="{ 'flex-grow-1 overflow-auto': fullHeight }">
-      <table class="table table-light" v-if="json" ref="tablaRef">
+      <table class="table table-light" v-if="json" ref="tablaRef" :style="tablaStyles">
+        <colgroup v-if="liberarAncho" class="TablaDinamica_columnasAncho">
+          <col v-for="(ancho, index) in anchosColumnas" :key="index" :style="{ width: ancho }">
+        </colgroup>
         <TablaHead
           :json="json"
           :columnaFija="columnaFija"
           :stickyOffsets="stickyOffsets"
+          :posicionesDegradado="posicionesDegradado"
+          :filtrosNumericosAvanzados="soportaFiltrosComparacion && filtrosNumericosAvanzados"
+          :filtrosFechaAvanzados="soportaFiltrosComparacion && filtrosFechaAvanzados"
           @orderChanged="handleOrderChange"
           :class="{ showHead: mostrarFiltros, hideHead: !mostrarFiltros }"
         ></TablaHead>
@@ -164,6 +176,19 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
+    max_width_table: {
+      type: Number,
+      default: null,
+      validator: (valor) => Number.isFinite(valor) && valor > 0,
+    },
+    filtrosNumericosAvanzados: {
+      type: Boolean,
+      default: true,
+    },
+    filtrosFechaAvanzados: {
+      type: Boolean,
+      default: true,
+    },
     columnaFija: {
       type: Array,
       default: () => [],
@@ -209,24 +234,36 @@ export default defineComponent({
     // Novedades para stickyColumns
     const tablaRef = ref(null);
     const stickyOffsets = ref([]);
+    const soportaFiltrosComparacion = ref(false);
+    const posicionesDegradado = ref([]);
+    const anchoEncabezado = ref(0);
     let resizeObserver = null;
 
     const calculateOffsets = () => {
       if (!tablaRef.value || !props.columnaFija.length) {
         stickyOffsets.value = [];
+        posicionesDegradado.value = [];
+        anchoEncabezado.value = 0;
         return;
       }
       const ths = tablaRef.value.querySelectorAll("thead th");
       let currentLeft = 0;
       const newOffsets = [];
+      const nuevasPosiciones = [];
+      let anchoAcumulado = 0;
       ths.forEach((th, index) => {
+        const ancho = th.getBoundingClientRect().width;
+        nuevasPosiciones.push(anchoAcumulado);
+        anchoAcumulado += ancho;
         newOffsets.push(currentLeft);
         if (props.columnaFija.includes(index + 1)) {
           // Usamos getBoundingClientRect para precisiÃ³n decimal con paddings y bordes
-          currentLeft += th.getBoundingClientRect().width;
+          currentLeft += ancho;
         }
       });
       stickyOffsets.value = newOffsets;
+      posicionesDegradado.value = nuevasPosiciones;
+      anchoEncabezado.value = anchoAcumulado;
     };
 
     onMounted(async () => {
@@ -297,10 +334,37 @@ export default defineComponent({
       }
     });
 
+    const anchosEstimados = computed(() => {
+      if (!props.liberarAncho) return [];
+
+      return (json.value?.columnas ?? []).map(({ titulo, width_col_px }) => {
+        if (Number.isFinite(width_col_px) && width_col_px > 0) {
+          return width_col_px;
+        }
+
+        const caracteres = String(titulo ?? "").trim().replace(/\s+/g, " ").length;
+        return Math.min(250, Math.max(120, 40 + caracteres * 8));
+      });
+    });
+    const anchoAutomatico = computed(() =>
+      anchosEstimados.value.reduce((total, ancho) => total + ancho, 0)
+    );
+    const anchosColumnas = computed(() =>
+      anchosEstimados.value.map((ancho) => `${ancho / anchoAutomatico.value * 100}%`)
+    );
     const tablaStyles = computed(() => {
-      return {
-        "--tabla-dinamica-breakpoints": `${props.breakpoint}`,
-      };
+      const estilos = {};
+      if (anchoEncabezado.value > 0) {
+        estilos["--tabla-dinamica-ancho-encabezado"] = `${anchoEncabezado.value}px`;
+      }
+      if (!props.liberarAncho) return estilos;
+
+      const limite = props.max_width_table;
+      const ancho = Number.isFinite(limite) && limite > 0
+        ? `${limite}px`
+        : `max(100%, ${anchoAutomatico.value}px)`;
+      estilos["--tabla-dinamica-ancho"] = ancho;
+      return estilos;
     });
 
     const turnOnEditable = () => {
@@ -364,6 +428,7 @@ export default defineComponent({
         });
 
         if (!tablaActiva || consulta !== ultimaConsulta) return;
+        soportaFiltrosComparacion.value = res.data.data_table.filtros_comparacion === true;
         data_table.value = {
           valor: res.data.data_table.registros,
           idGenerales: res.data.data_table.idGenerales,
@@ -580,12 +645,15 @@ export default defineComponent({
       CambiarPagina,
       mostrarFiltros,
       tablaStyles,
+      anchosColumnas,
       ClasesTablaDinamica,
       cerrarFormCrud,
       CerrarEditor,
       handleFilaClick,
       tablaRef,
       stickyOffsets,
+      soportaFiltrosComparacion,
+      posicionesDegradado,
       perfilUsuario,
       Imprimir,
       selectedLimit,
@@ -612,7 +680,7 @@ export default defineComponent({
   position: absolute;
   right: 13px;
   top: 40px;
-  z-index: 10;
+  z-index: 11;
   cursor: pointer;
   fill: var(--acceso0);
   background-color: var(--blueBerryPastel);
@@ -637,6 +705,8 @@ export default defineComponent({
 
 
 .TablaDinamica table thead {
+  --tabla-dinamica-degradado: linear-gradient(90deg, var(--purple-sb), var(--bluelight-sb));
+  --tabla-dinamica-alto-titulo: 31px;
   overflow: hidden;
   position: relative;
   z-index: 0; /* Base z-index para asegurar contexto */
@@ -672,17 +742,13 @@ export default defineComponent({
 .TablaDinamica table thead tr::after {
   content: "";
   width: 100%;
-  height: 31px;
+  height: var(--tabla-dinamica-alto-titulo);
   font-size: 12px;
   position: absolute;
   border-radius: var(--border-radius-large) var(--border-radius-large) 0px 0px;
   left: 0;
   top: 0;
-  background: linear-gradient(
-    90deg,
-    var(--purple-sb) 0%,
-    var(--bluelight-sb) 100%
-  );
+  background: var(--tabla-dinamica-degradado);
   color: var(--babyBlue);
   z-index: 2;
 }
@@ -1374,7 +1440,42 @@ export default defineComponent({
   margin-bottom: 10px;
 }
 
+.TablaDinamica_columnasAncho {
+  display: none;
+}
+
 @media (min-width: 993px) {
+  .TablaDinamica.liberar-ancho .TablaDinamica_iconEditor {
+    position: relative;
+    inset: auto;
+    margin: 0 8px 6px auto;
+    flex-shrink: 0;
+  }
+
+  .TablaDinamica table tbody tr:hover td {
+    --tabla-dinamica-fondo-fijo: var(--bg-table-hover);
+  }
+
+  .TablaDinamica table thead {
+    overflow: visible;
+    z-index: 10;
+  }
+
+  /* Una sola sombra por encima de las celdas fijas del cuerpo. */
+  .TablaDinamica table thead::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    box-shadow: 0 5px 12px 3px rgba(0, 0, 0, .14);
+    pointer-events: none;
+  }
+
+  .TablaDinamica table thead .TablaDinamica_contenedorFiltro::before {
+    box-shadow: none;
+  }
+
   .TablaDinamica.liberar-ancho .TablaDinamica_scrollContainer {
     overflow-x: auto;
     padding-bottom: 20px;
@@ -1390,12 +1491,16 @@ export default defineComponent({
   }
 
   .TablaDinamica.liberar-ancho .TablaDinamica_scrollContainer table {
-    width: max-content;
-    min-width: 100%;
+    width: var(--tabla-dinamica-ancho, 100%);
+    table-layout: fixed;
+  }
+
+  .TablaDinamica.liberar-ancho .TablaDinamica_columnasAncho {
+    display: table-column-group;
   }
 
   .TablaDinamica.liberar-ancho .TablaDinamica_scrollContainer table thead tr th .TablaDinamica_nombreCampo {
-    max-width: 250px !important;
+    max-width: min(250px, 100%) !important;
     justify-content: flex-start !important;
     padding-left: 5px;
   }
@@ -1413,7 +1518,7 @@ export default defineComponent({
   .TablaDinamica.liberar-ancho .TablaDinamica_scrollContainer table tbody tr td .conBorde,
   .TablaDinamica.liberar-ancho .TablaDinamica_scrollContainer table tbody tr td .conBordeCentrado {
     white-space: nowrap;
-    max-width: 250px !important;
+    max-width: min(250px, 100%) !important;
     display: block !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -1422,26 +1527,21 @@ export default defineComponent({
     padding-right: 5px;
   }
 
-  .TablaDinamica.liberar-ancho table thead tr {
+  .TablaDinamica.liberar-ancho table thead {
     position: sticky;
     top: 0;
-    z-index: 10;
+    background-color: var(--input-bg);
+  }
+
+  .TablaDinamica.liberar-ancho table thead tr {
+    position: relative;
   }
 
   .TablaDinamica.liberar-ancho table thead tr th {
     white-space: nowrap;
-    background-color: var(--input-bg);
-  }
-
-  .TablaDinamica.liberar-ancho table thead tr::after {
-    z-index: 2;
   }
 
   .TablaDinamica.h-100 .TablaDinamica_scrollContainer table thead {
-    z-index: 10;
-  }
-
-  .TablaDinamica.h-100 .TablaDinamica_scrollContainer table thead tr th {
     background-color: var(--input-bg);
   }
 }
