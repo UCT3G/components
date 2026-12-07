@@ -1,12 +1,16 @@
 <template>
- 
+
   <tbody>
-    <tr v-for="(fila_data,nofila) in data_table.valor" :key="`fila-${nofila}`" @click="filaClick(fila_data, nofila)">      
+    <tr v-for="(fila_data,nofila) in data_table.valor" :key="`fila-${nofila}`" @click="filaClick(fila_data, nofila)">
       <td v-for="(fila_estrutura, index) in json.filas" :key="`fila-${nofila}-columna-${index}`" :class="getIndicadorClass(fila_data)" :style="getEstilosFila(index)">
+        <div v-if="$slots.acciones && index === json.filas.length - 1" class="conBorde controles" @click.stop>
+          <slot name="acciones" :registro="fila_data" :indice="nofila" />
+        </div>
+        <template v-else>
         <!-- Verifica el tipo de contenido de la fila -->
-        <div v-if="fila_estrutura.type == 'label' && getCellValue(fila_data, index) != null" :class="Indicadores ? 'conBordeCentrado' : 'conBorde'" :title="getCellValue(fila_data, index)">          
-            <span v-if = "getCellValue(fila_data, index) != null" class="td-titulo">{{ obtenerNombreColumna(json,index) }}: </span>{{ getCellValue(fila_data, index) }} 
-        </div>        
+        <div v-if="fila_estrutura.type == 'label' && getCellValue(fila_data, index) != null" :class="Indicadores ? 'conBordeCentrado' : 'conBorde'" :title="getCellValue(fila_data, index)">
+            <span v-if = "getCellValue(fila_data, index) != null" class="td-titulo">{{ obtenerNombreColumna(json,index) }}: </span>{{ getCellValue(fila_data, index) }}
+        </div>
         <div v-else-if="fila_estrutura.type == 'teleport'" class="conBorde">
           <span :name="`fila_estrutura-${nofila}-${index}`" :index="index"></span>
         </div>
@@ -15,45 +19,47 @@
           class="d-flex sinBorde">
             <template v-for="(elemento, index_componente) in fila_estrutura.componente" :key="`elemento-${index_componente}`">
               <div v-if="CambiarMayuscula(elemento.nombre) =='FORMULARIO'" class="m-1">
-                <!-- ABRE FORMULARIO ASOCIADO A LA TABLA --> 
+                <!-- ABRE FORMULARIO ASOCIADO A LA TABLA -->
                 <button @click.stop="turnOnFormularioCRUD(nofila,data_table.idGenerales)" class="btn btn-primary">Editar</button>
               </div>
-              <div v-if="CambiarMayuscula(elemento.nombre) =='NEW_TAB'" class="m-1">  
-                <!-- ABRE NUEVA PESTAÑA -->                 
+              <div v-if="CambiarMayuscula(elemento.nombre) =='NEW_TAB'" class="m-1">
+                <!-- ABRE NUEVA PESTAÑA -->
                 <button @click.stop="AbrirPestaña(fila_data, index, index_componente, elemento.path)" class="btn btn-primary">Link</button>
               </div>
-              <div v-if="CambiarMayuscula(elemento.nombre) =='BUTTON'" class="m-1">  
-                <!-- BOTON QUE MODIFICA EL JSON-->                 
+              <div v-if="CambiarMayuscula(elemento.nombre) =='BUTTON'" class="m-1">
+                <!-- BOTON QUE MODIFICA EL JSON-->
                 <button @click.stop="button_evento(fila_data, index, index_componente)" class="btn btn-primary">{{elemento.titulo}}</button>
               </div>
-              <div v-if="CambiarMayuscula(elemento.nombre) =='COMPONENTE'" class="m-1">                  
-                <!-- COMPONENTES PERSONALIZADOS -->   
+              <div v-if="CambiarMayuscula(elemento.nombre) =='COMPONENTE'" class="m-1">
+                <!-- COMPONENTES PERSONALIZADOS -->
 
                 <template v-if="fila_data['col-'+index][0][0].valor">
-                  <component :is="getComponent(fila_data['col-'+index][0][0].nombre_componente)" 
-                  v-bind="fila_data['col-'+index][0][0].valor" ></component>
+                  <component :is="getComponent(fila_data['col-'+index][0][0].nombre_componente)"
+                  v-bind="fila_data['col-'+index][0][0].valor"
+                  @elementoSeleccionado="button_evento(fila_data, index, $event)" ></component>
                 </template>
-                  
+
               </div>
-            </template> 
+            </template>
         </div>
         <!-- Carga dinámicamente el componente si el tipo es 'componente' -->
         <!--<component v-else-if="fila_estrutura.type === 'componente'" :is="getComponent(fila_estrutura.componente)" :data="fila_estrutura.data"></component>-->
-        <div v-else class="conBorde controles" :title="getCellValue(fila_data, index)"> 
-            <span ></span>  
+        <div v-else class="conBorde controles" :title="getCellValue(fila_data, index)">
+            <span ></span>
         </div>
+        </template>
       </td>
     </tr>
   </tbody>
 </template>
-  
+
 <script>
-  import { defineComponent, onMounted, defineAsyncComponent } from 'vue';  
-   
+  import { defineComponent, onMounted, defineAsyncComponent } from 'vue';
+
   export default defineComponent({
     name: 'TablaBody',
     components: {
-      
+
     },
     props: {
       json: {
@@ -89,44 +95,120 @@
     setup(props,context) {
 
       const getIndicadorClass = (fila_data) => {
-        if (!props.Indicadores || !fila_data.indicador) {
-          return ''; // Si Indicadores es false o no hay indicador, no aplica ninguna clase
+        // Si no hay semáforo activo o no existe indicador, no aplica color
+        if (!props.json.semaforo?.activo_tabla || !Array.isArray(props.json.semaforo.colores)) {
+          if (props.Indicadores && fila_data.indicador != null) {
+            const valor = Number(fila_data.indicador);
+            if (valor >= 99.98) return 'azul';
+            if (valor > 98 && valor <= 99.97) return 'verde';
+            if (valor < 97.99) return 'rojo';
+          }
+          return '';
+        }
+        const semaforo = props.json.semaforo;
+
+        // Recupera el nombre de la columna del semáforo
+        const nombreColumna = semaforo.nombre_columna;
+
+        // Accede dinámicamente a fila_data usando el nombre de la columna
+        const indicador = fila_data[nombreColumna];
+
+        if (indicador === undefined) {
+          return ''; // Si no existe el indicador, no se aplica color
         }
 
-        const indicador = fila_data.indicador;
+        // Función para normalizar valores (fechas DD-MM-YYYY a YYYY-MM-DD o strings numéricos a Número)
+        const normalizarDato = (val) => {
+          if (typeof val === 'string') {
+            const regexFecha = /^(\d{2})[-/](\d{2})[-/](\d{4})$/;
+            const match = val.match(regexFecha);
+            if (match) {
+              return `${match[3]}-${match[2]}-${match[1]}`; // YYYY-MM-DD para comparaciones de texto correctas
+            }
+            const numVal = parseFloat(val);
+            if (!isNaN(numVal)) {
+              return numVal;
+            }
+          }
+          return val;
+        };
 
-        if (indicador >= 99.98) {
-          return 'azul'; // Aplica clase azul si el indicador es mayor o igual a 99.98
-        } else if (indicador > 98 && indicador <= 99.97) {
-          return 'verde'; // Aplica clase verde si el indicador está entre 98 y 99.97
-        } else if (indicador < 97.99) {
-          return 'rojo'; // Aplica clase rojo si el indicador es menor a 97.99
+        const indNormalizado = normalizarDato(indicador);
+
+        // Recorremos las reglas del semáforo
+        for (const colorRule of semaforo.colores) {
+          var valorInicial;
+          var valorFinal;
+          var hoy = new Date();
+
+          if (colorRule.valor_inicial == 'hoy') {
+            // Genera fecha en formato YYYY-MM-DD para comparar
+            valorInicial = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+          } else {
+            valorInicial = normalizarDato(colorRule.valor_inicial);
+          }
+
+          if (colorRule.valor_final == 'hoy') {
+            valorFinal = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+          } else {
+            valorFinal = normalizarDato(colorRule.valor_final);
+          }
+
+          // VALIDA SI TRAE VALORES POR COLUMNA SECUNDARIA
+          if (colorRule.valor_inicial_col?.trim?.() !== "") {
+            if (colorRule.valor_inicial_col in fila_data) {
+              valorInicial = normalizarDato(fila_data[colorRule.valor_inicial_col]);
+            }
+          }
+
+          if (colorRule.valor_final_col?.trim?.() !== "") {
+            if (colorRule.valor_final_col in fila_data) {
+              valorFinal = normalizarDato(fila_data[colorRule.valor_final_col]);
+            }
+          }
+
+          // Comprobamos la regla "mayor"
+          if (colorRule.regla == 'mayor' && indNormalizado > valorInicial) {
+            return colorRule.color;
+          }
+
+          // Comprobamos la regla "rango"
+          if (colorRule.regla == 'entre' && indNormalizado >= valorInicial && indNormalizado <= valorFinal) {
+            return colorRule.color;
+          }
+
+          // Comprobamos la regla "menor"
+          if (colorRule.regla == 'menor' && indNormalizado < valorFinal) {
+            return colorRule.color;
+          }
         }
 
-        return ''; // Si no entra en ninguna condición, no aplica ninguna clase
+        return ''; // No aplica ningún color si no cumple con ninguna regla
       };
 
 
       const getComponent = (nombre_componente) => {
         switch (nombre_componente) {
           case 'ListaDesplegableSimpleSTR':
-            return defineAsyncComponent(() => import('@/components/ListaDesplegable/ListaDesplegableSimpleSTR.vue')); 
+            return defineAsyncComponent(() => import('@/components/ListaDesplegable/ListaDesplegableSimpleSTR.vue'));
+          case 'DropDownTrespuntos':
+            return defineAsyncComponent(() => import('@/components/ListaDesplegable/DropDownTrespuntos.vue'));
           case 'InputSwitch':
-            return defineAsyncComponent(() => import('@/components/Inputs/InputSwitch.vue'));         
-          
-        
+            return defineAsyncComponent(() => import('@/components/Inputs/InputSwitch.vue'));
+
+
           default:
-            return defineAsyncComponent(() => import('@/components/TablaDinamica/componenteUndefined')); 
-           
+            return defineAsyncComponent(() => import('@/components/TablaDinamica/componenteUndefined'));
+
         }
-        
+
       };
 
-      const button_evento = (fila_data, index, index_componente) => {        
+      const button_evento = (fila_data, index, index_componente) => {
         context.emit('button_evento',{fila_data, index, index_componente})
       }
 
-      const turnOnFormularioCRUD =(index, idGenerales)=>{           
+      const turnOnFormularioCRUD =(index, idGenerales)=>{
           context.emit('turnOnFormularioCRUD',{no_columna:index,idGenerales_:idGenerales[index]})
       }
 
@@ -134,12 +216,12 @@
         let data = fila_data?.[`col-${index}`]?.[index_componente] || []
         //el data esta compuesto por objetos con los campos name_campo, valor que sedeveran agregar a la url
         let url = path
-        data.forEach(element => {           
+        data.forEach(element => {
           url = url.includes('?')?url+'&':url+'?'
           url += `${element.name_campo}=${element.valor}`
         });
         //Se abre nueva pestaña
-        window.open(url, '_blank');          
+        window.open(url, '_blank');
       }
 
       const filaDataAsArray = (fila_data)=> {
@@ -181,7 +263,7 @@
       const CambiarMayuscula = (cadena)=>{
         let cadena_regreso = cadena != null || cadena != ''?cadena.toUpperCase():''
         return cadena_regreso
-      }      
+      }
 
       const validarEstructuraJSON = () => {
         if (!Array.isArray(props.json.filas)) {
@@ -227,7 +309,7 @@
 
       onMounted(() => {
         validarEstructuraJSON();
-      });     
+      });
 
       const obtenerNombreColumna = (json,index) => {
         return getColumna(json, index)?.titulo || ''
@@ -241,13 +323,13 @@
 
       const getEstilosFila = (index) => {
         const estilos = {};
-        
+
         if (props.columnaFija.includes(index + 1)) {
           estilos.position = 'sticky';
           estilos.zIndex = 6;
-          estilos.backgroundColor = 'var(--bg-table)';
+          estilos.backgroundColor = 'var(--tabla-dinamica-fondo-fijo, var(--bg-table))';
           estilos.boxShadow = '2px 0 0 var(--blueBerryPastel)';
-          
+
           if (props.stickyOffsets && props.stickyOffsets[index] !== undefined) {
             estilos.left = `${props.stickyOffsets[index]}px`;
           } else {
@@ -263,7 +345,7 @@
             estilos.left = `${left}px`;
           }
         }
-        
+
         return estilos;
       };
 
@@ -285,7 +367,7 @@
 
 
   </script>
-  
+
   <style scoped>
   /* Estilos específicos para el componente */
   .azul {
@@ -306,4 +388,4 @@
 
 
   </style>
-  
+

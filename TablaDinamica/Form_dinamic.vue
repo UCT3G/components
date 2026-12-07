@@ -1,20 +1,20 @@
 <template>
   <div class="form-container">
     <div class="input-row">
-      <div class="input-group">
-        <label><i>Descripción</i></label>
-        <input v-model="descripcion" type="text" />
+      <div class="campo-descripcion">
+        <label for="tabla-descripcion">Descripción</label>
+        <input id="tabla-descripcion" v-model="descripcion" type="text" />
       </div>
 
-      <div class="input-group">
-        <label><i>Consulta sql Tabla</i></label>
-        <textarea v-model="consulta" rows="6" />
+      <div class="campo-consulta">
+        <label for="tabla-consulta">Consulta sql Tabla</label>
+        <textarea id="tabla-consulta" v-model="consulta" rows="4" />
       </div>
     </div>
 
     <div class="button-row">
-      <button class="btn cancel" @click="cancelar">Cancelar</button>
-      <button class="btn save" @click="saveBtn">Guardar</button>
+      <button type="button" class="btn btn-primary m-1" @click="cancelar">Cancelar</button>
+      <button type="button" class="btn btn-primary m-1" @click="saveBtn">Guardar</button>
     </div>
   </div>
 </template>
@@ -106,59 +106,68 @@ export default defineComponent({
 
 <style scoped>
 .form-container {
-  padding: 20px;
-  background: white;
-  border-radius: 10px;
+  padding: 24px clamp(12px, 4vw, 64px) 0;
+  color: var(--txttitulo);
+  font-family: 'Monserrat', sans-serif;
 }
 
 .input-row {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+  margin-bottom: 12px;
 }
 
-.input-group {
-  flex: 1;
+.campo-descripcion,
+.campo-consulta {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
+.campo-consulta { grid-column: 1 / -1; }
+
 input,
 textarea {
-  background-color: #ddd9f5;
+  width: 100%;
+  background-color: var(--input, #d0e8f0);
+  color: var(--input-txt, #4a6572);
   border: none;
-  border-radius: 6px;
-  padding: 8px;
-  font-size: 14px;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font: inherit;
+  line-height: 1.5;
 }
 
 textarea {
   resize: vertical;
-  min-height: 130px;
+  min-height: 116px;
+  max-height: 45vh;
 }
 
 label {
+  color: inherit;
+  font-family: 'MonserratSemiBoldItalic', sans-serif;
   font-style: italic;
-  margin-bottom: 4px;
+  margin: 0 0 16px;
+  text-align: left;
+  cursor: default;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--blueBerry);
+  outline-offset: 2px;
 }
 
 .button-row {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.btn {
-  padding: 6px 16px;
-  border: none;
-  border-radius: 8px;
-  background-color: #a89cf0;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.btn.cancel {
-  background-color: #b2aaf5;
+@media (max-width: 680px) {
+  .form-container { padding: 16px 8px 0; }
+  .input-row { grid-template-columns: 1fr; gap: 16px; }
 }
 </style>
