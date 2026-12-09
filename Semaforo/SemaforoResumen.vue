@@ -86,7 +86,12 @@ defineProps({
 .semaforo--compacto {
   --semaforo-ancho: 190px;
 }
-.semaforo--compacto .indicador { padding: 15px 12px; gap: 50px; }
+.semaforo--compacto .indicador 
+{ padding: 15px 12px; 
+  gap: 50px; 
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  border-radius: 15px;
+}
 .semaforo--compacto .indicador-icono { flex-basis: 52px; width: 52px; height: 52px; }
 .semaforo--compacto .indicador-datos { font-size: 1.1rem; gap: 2px; }
 .semaforo--compacto .indicador strong { font-size: 1.4rem; text-align: center; }
