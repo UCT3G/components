@@ -1,12 +1,14 @@
 <template>
-  <div 
-    class="position-relative img-upload-slot-wrapper" 
+  <div
+    class="position-relative img-upload-slot-wrapper"
     :class="{
       'edit-mode-active': isEditMode,
-      'drag-over': isDragging && isEditMode
-    }" 
+      'drag-over': isDragging && isEditMode,
+      'hover-oculto': ocultarHover && hasImage
+    }"
     :title="isEditMode ? tooltip : ''"
     @click="isEditMode && inputImg.click()"
+    @mouseleave="ocultarHover = false"
     @dragover.prevent="onDragOver"
     @dragleave.prevent="onDragLeave"
     @drop.prevent="onDrop"
@@ -21,13 +23,23 @@
     >
 
     <!-- Overlay / Placeholder de Edición -->
-    <div v-if="isEditMode" class="img-upload-slot-overlay" :class="{'placeholder-visible': !hasImage || isDragging}">
-        <DynamicSvgLoader 
+    <div
+        v-if="isEditMode"
+        class="img-upload-slot-overlay"
+        :class="{
+            'img-upload-slot-overlay-absoluto': hasImage,
+            'placeholder-visible': !hasImage || isDragging
+        }"
+    >
+        <DynamicSvgLoader
             class="upload-slot-icon-loader"
             :fileName="iconName"
             :width_icon="iconSize"
             :height_icon="iconSize"
         />
+        <span v-if="placeholderText" class="small text-center mb-0">
+            {{ placeholderText }}
+        </span>
     </div>
 
     <!-- Input Oculto -->
@@ -58,8 +70,9 @@ export default defineComponent({
         tooltip: { type: String, default: '' }, // Texto para el tooltip y alt de la imagen
         campo: { type: String, required: true },  // Identificador del campo (se devuelve en el evento 'image-selected')
         objectFit: { type: String, default: 'contain' },  // Ajuste de la imagen: 'contain', 'cover', 'fill', etc.
-        iconName: { type: String, default: 'icons/image' },  // Nombre del archivo SVG para el icono (dentro de assets)
+        iconName: { type: String, default: 'icons/image-alt' },  // Nombre del archivo SVG para el icono (dentro de assets)
         iconSize: { type: String, default: '25px' }, // Tamaño del icono
+        placeholderText: { type: String, default: '' }, // Texto guía opcional debajo del icono
         accept: { type: String, default: 'image/*' }, // Tipos de archivo permitidos para subir
         multiple: { type: Boolean, default: false } // Permitir subir múltiples archivos simultáneamente
     },
@@ -67,6 +80,7 @@ export default defineComponent({
     setup(props, { emit }) {
         const inputImg = ref(null);
         const isDragging = ref(false);
+        const ocultarHover = ref(false);
 
         const emitPayload = (fileList) => {
             if (props.multiple) {
@@ -79,18 +93,23 @@ export default defineComponent({
         const onFileSelected = (event) => {
             const files = event.target.files;
             if (!files || files.length === 0) return;
+            ocultarHover.value = true;
             emitPayload(files);
+            event.target.value = '';
         };
 
         const onDragOver = (event) => {
             if (!props.isEditMode) return;
             if (event.dataTransfer.types.includes('Files')) {
+                ocultarHover.value = false;
                 isDragging.value = true;
             }
         };
 
-        const onDragLeave = () => {
-            isDragging.value = false;
+        const onDragLeave = (event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+                isDragging.value = false;
+            }
         };
 
         const onDrop = (event) => {
@@ -99,6 +118,7 @@ export default defineComponent({
 
             const files = event.dataTransfer.files;
             if (files && files.length > 0) {
+                ocultarHover.value = true;
                 emitPayload(files);
             }
         };
@@ -106,6 +126,7 @@ export default defineComponent({
         return {
             inputImg,
             isDragging,
+            ocultarHover,
             onFileSelected,
             onDragOver,
             onDragLeave,
@@ -137,17 +158,29 @@ export default defineComponent({
     }
 
     .img-upload-slot-overlay {
-        position: absolute;
-        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0.5rem;
         background: var(--bs-gray-100);
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
+        gap: 0.5rem;
         opacity: 0;
         transition: opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-        color: white;
+        color: var(--bs-gray-600);
         border: 2px dashed var(--bs-gray-400);
         box-sizing: border-box;
+    }
+
+    /* Solo superponer cuando existe imagen; en vacío permanece en flujo para no colapsar a 0px */
+    .img-upload-slot-overlay-absoluto {
+        position: absolute;
+        inset: 0;
+        background: rgba(var(--bs-dark-rgb), 0.45);
+        color: var(--blanco);
+        border-color: var(--blanco);
     }
 
     /* Si no hay imagen, el overlay/placeholder es siempre visible en modo edición */
@@ -161,10 +194,15 @@ export default defineComponent({
         z-index: 5;
     }
 
-    .img-upload-slot-wrapper.edit-mode-active:hover .img-upload-slot-overlay {
+    .img-upload-slot-wrapper.edit-mode-active:not(.hover-oculto):hover .img-upload-slot-overlay {
         opacity: 1;
         background: var(--bs-gray-200);
         border-color: var(--bs-gray-500);
+    }
+
+    .img-upload-slot-wrapper.edit-mode-active:not(.hover-oculto):hover .img-upload-slot-overlay.img-upload-slot-overlay-absoluto {
+        background: rgba(var(--bs-dark-rgb), 0.45);
+        border-color: var(--blanco);
     }
 
     /* Feedback visual al arrastrar */
@@ -175,14 +213,15 @@ export default defineComponent({
         border-style: dashed !important;
     }
 
+    .img-upload-slot-wrapper.drag-over .img-upload-slot-overlay.img-upload-slot-overlay-absoluto {
+        background: rgba(var(--bs-dark-rgb), 0.55) !important;
+    }
+
     /* Ajustes para el loader de SVG */
     .upload-slot-icon-loader {
         --icon_color: var(--bs-gray-600);
         --icon_color_hover: var(--bs-gray-800);
-    }
-
-    .upload-slot-icon-loader :deep(.loaderSVG-contend) {
-        padding: 0 !important;
+        padding: 0;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -192,5 +231,14 @@ export default defineComponent({
         width: 100% !important;
         height: 100% !important;
         color:var(--bs-gray-400) !important;
+    }
+
+    .img-upload-slot-overlay-absoluto .upload-slot-icon-loader {
+        --icon_color: var(--blanco);
+        --icon_color_hover: var(--blanco);
+    }
+
+    .img-upload-slot-overlay-absoluto .upload-slot-icon-loader :deep(svg) {
+        color: var(--blanco) !important;
     }
 </style>
