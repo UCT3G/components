@@ -1,6 +1,6 @@
 <template>
   <div class="DropDownTrespuntos btn-group">
-    <button type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <button ref="botonAcciones" type="button" data-bs-toggle="dropdown" aria-expanded="false">
       <span v-html="svgContent" class="icon"></span>
     </button>
     <ul class="dropdown-menu">
@@ -15,6 +15,7 @@
 
 <script>
 import { defineComponent, ref, watch, computed } from 'vue';
+import { Dropdown } from 'bootstrap';
 
 // Caché compartido para almacenar las promesas y el contenido SVG
 const svgCache = {};
@@ -41,6 +42,7 @@ export default defineComponent({
   },
   emits: ['elementoSeleccionado'],
   setup(props, { emit }) {
+    const botonAcciones = ref(null);
     const opcionesLista = ref([]);
     const svgContent = ref('');
 
@@ -65,6 +67,7 @@ export default defineComponent({
 
     // Función para emitir el evento con nombre, índice y datos
     function emitirEvento(opcion, index) {
+      Dropdown.getInstance(botonAcciones.value)?.hide();
       emit('elementoSeleccionado', {
         nombre: opcion,
         indice: index,
@@ -120,7 +123,7 @@ export default defineComponent({
       { immediate: true }
     );
 
-    return { opcionesLista, buttonText, emitirEvento, svgContent };
+    return { botonAcciones, opcionesLista, buttonText, emitirEvento, svgContent };
   },
 });
 </script>

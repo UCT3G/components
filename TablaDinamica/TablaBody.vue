@@ -1,7 +1,7 @@
 <template>
 
   <tbody>
-    <tr v-for="(fila_data,nofila) in data_table.valor" :key="`fila-${nofila}`" @click="filaClick(fila_data, nofila)">
+    <tr v-for="(fila_data,nofila) in data_table.valor" :key="`fila-${nofila}`" @click="filaClick(fila_data, nofila, $event)">
       <td v-for="(fila_estrutura, index) in json.filas" :key="`fila-${nofila}-columna-${index}`" :class="getIndicadorClass(fila_data)" :style="getEstilosFila(index)">
         <div v-if="$slots.acciones && index === json.filas.length - 1" class="conBorde controles" @click.stop>
           <slot name="acciones" :registro="fila_data" :indice="nofila" />
@@ -315,7 +315,8 @@
         return getColumna(json, index)?.titulo || ''
       }
 
-      const filaClick = (fila, index) => {
+      const filaClick = (fila, index, event) => {
+        if (event.target.closest('.DropDownTrespuntos')) return;
         console.log("SE DIO CLICK");
         // emit('fila_click', {fila, index});
         context.emit('fila_click',{fila, index});
